@@ -15,14 +15,14 @@
 #   2. Tab Actions > "Render PiramidaShort chunks" > Run workflow > mode: test
 #      dulu (30 frame pertama — membuktikan PiramidaShort jalan di runner).
 #   3. Kalau test lolos, Run workflow > mode: full — 10 job paralel, satu per
-#      rentang (total 1903 frame, 1080x1920, 30 fps, 63.433 dtk).
+#      rentang (total 1902 frame, 1080x1920, 30 fps, 63,376 dtk).
 #   4. Download 10 artifact piramida-giza-p*.zip, taruh di out/piramida-giza/frames-*/,
 #      rakit mp4 bisu dengan ffmpeg lalu mux audio/mix.wav di VM.
 #
-# Rentang (semua frame 3D, dihitung dari TOTAL=1903): p01 0-190 | p02 191-381 | p03 382-572 | p04 573-763 | p05 764-954 | p06 955-1145 | p07 1146-1336 | p08 1337-1527 | p09 1528-1718 | p10 1719-1902.
+# Rentang (semua frame 3D, dihitung dari TOTAL=1902 — naskah v2, chunks.py): p01 0-190 | p02 191-381 | p03 382-572 | p04 573-763 | p05 764-954 | p06 955-1145 | p07 1146-1336 | p08 1337-1527 | p09 1528-1718 | p10 1719-1901.
 #
 # Kualitas: jpegQuality 85 per frame (pola FOMO). Estimasi artifact total
-# ~300-380 MB (1903 frame 1080x1920), di bawah jatah 500 MB akun Free.
+# ~300-380 MB (1902 frame 1080x1920), di bawah jatah 500 MB akun Free.
 # TIDAK ada mining / crypto — ini render video biasa (Remotion + Three.js).
 
 name: Render PiramidaShort chunks
@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "test = 30 frame pertama saja (validasi pipeline); full = 10 rentang paralel, 1903 frame"
+        description: "test = 30 frame pertama saja (validasi pipeline); full = 10 rentang paralel, 1902 frame"
         required: true
         default: test
         type: choice
@@ -78,7 +78,7 @@ jobs:
           path: out/demo/frames-piramida-giza-test
           retention-days: 5
 
-  # ---- Mode full: 10 job paralel, 1903 frame (satu per rentang) ----
+  # ---- Mode full: 10 job paralel, 1902 frame (satu per rentang) ----
   render:
     if: inputs.mode == 'full'
     runs-on: ubuntu-24.04
@@ -106,7 +106,7 @@ jobs:
           - chunk: "p09"
             range: "1528-1718"
           - chunk: "p10"
-            range: "1719-1902"
+            range: "1719-1901"
     steps:
       - uses: actions/checkout@v4
       - name: Setup Node 22
