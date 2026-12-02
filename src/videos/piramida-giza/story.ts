@@ -109,7 +109,7 @@ const S3a = (f: number) => dolly([62, D0 + 7, -84], [70, D0 + 1, -75], pushK(f, 
 const S3b = (f: number) => dolly([66.5, D0 + 1.9, -79.5], [70, D0 + 1.3, -75], pushK(f, 392, 0.0025), { fov: 36 });
 // shot 4 (worker city): high crane down the main street -> street level, city life
 const S4a = (f: number) => zoom([0, D0 + 9, 36], [-1, D0 + 2, 54], 50, pushK(f, 523, 0.002));
-const S4b = (f: number) => zoom([0, D0 + 5.5, 45], [-1, D0 + 1.5, 51], 40, pushK(f, 575, 0.002));
+const S4b = (f: number) => zoom([0, D0 + 7, 44], [-1, D0 + 3.5, 55], 44, pushK(f, 575, 0.0012)); // FIX v2: look naik (dulu menunduk ~45 drajat, f600 hanya tanah); sudut ~17 drajat
 const S4c = (f: number) => dolly([0.5, D0 + 3.5, 43], [-1.5, D0 + 1.9, 52], pushK(f, 630, 0.002, 0.006, 30), { fov: 42 });
 // shot 5 (bakery + granary): bakery wide (ovens + smoke) -> baker CU with bread
 const S5a = (f: number) => dolly([-10, D0 + 2.4, 60], [-16, D0 + 1.5, 70], pushK(f, 683, 0.002), { fov: 44 });
@@ -124,10 +124,10 @@ const S7b = (f: number) => dolly([176.5, D0 + 1.8, 63], [180, D0 + 1.5, 69.5], p
 // shot 8 (reveal, golden site): overseer + roster -> workers walking off in shifts (cut on "bergilir", f 1416)
 const S8a = (f: number) => dolly([175, D0 + 1.9, 62], [180, D0 + 1.6, 69], pushK(f, 1321, 0.002), { fov: 38 });
 const S8b = (f: number) => dolly([172, D0 + 2.2, 58], [178, D0 + 1.4, 66], pushK(f, 1416, 0.002), { fov: 42 });
-// shot 9 (correction, golden): high wide over site + pyramid, honoured workers in frame
-const S9a = (f: number) => dolly([164, D0 + 12, 44], [185, D0 + 1, 75], pushK(f, 1534, 0.0016), { fov: 44 });
-// shot 10 (closing, golden): crane-out wide, pyramid + city + low sun
-const S10a = (f: number) => dolly([158, D0 + 14, 40], [185, D0 + 2, 75], pushK(f, 1700, 0.0016), { fov: 46 });
+// shot 9 (correction, golden): site framing (S8a terbukti) — piramida + pekerja dihormati, wide emas
+const S9a = (f: number) => dolly([175, D0 + 1.9, 62], [180, D0 + 1.6, 69], pushK(f, 1534, 0.0016), { fov: 44 }); // FIX v2: dulu [164,18,44]->[185,7,75] = dinding bata; kini framing S8a terbukti (f1400)
+// shot 10 (closing, golden): crane-out dari framing S1a — kamera menjauh pelan, piramida + site + low sun (FIX v2)
+const S10a = (f: number) => dolly([171, D0 + 2.6, 57], [180, D0 + 1.6, 70], Math.exp(0.0012 * Math.max(0, f - 1700)), { fov: 46 }); // FIX v2: dulu [158,20,40]->[185,8,75] = dinding bata 202 frame; kini framing S1a terbukti + crane-out (k membesar, kamera menjauh dari look)
 
 const CAMS: Record<number, Key[]> = {
   1: [
