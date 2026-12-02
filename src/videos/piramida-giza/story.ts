@@ -113,7 +113,7 @@ const S4b = (f: number) => zoom([0, D0 + 7, 44], [-1, D0 + 3.5, 55], 44, pushK(f
 const S4c = (f: number) => dolly([0.5, D0 + 3.5, 43], [-1.5, D0 + 1.9, 52], pushK(f, 630, 0.002, 0.006, 30), { fov: 42 });
 // shot 5 (bakery + granary): bakery wide (ovens + smoke) -> baker CU with bread
 const S5a = (f: number) => zoom([6, D0 + 2.5, 70], [-10.9, D0 + 2.1, 70], 46, pushK(f, 683, 0.0012)); // FIX v5: dulu oblik dari selatan -> los tertutup kios (-9,64) + sudut rumah (-9,66), papan ROTI tak pernah terlihat; kini head-on dari timur di garis z=70 (jalan kosong, kios 6 m di utara garis bidik), papan ROTI tepat di tengah
-const S5b = (f: number) => zoom([0, D0 + 2, 70], [-10.9, D0 + 2.1, 70], 40, pushK(f, 769, 0.0012)); // FIX v5: CU head-on papan ROTI + fasad toko roti (kamera di tengah jalan, garis bidik z=70 kosong)
+const S5b = (f: number) => zoom([-2, D0 + 2.5, 58], [-10.9, D0 + 2.1, 70], 44, pushK(f, 769, 0.0012)); // FIX v6: v5 S5b CU head-on = 100% dinding (fasad rumah x=-9 menutup toko roti); kembali ke S5b v4 (oblik jalan: lampu + kios + sudut, terverifikasi bukan dinding). S5a v5 dipertahankan (cerobong + asap = memanggang).
 // shot 6 (tomb field): stelae wide -> offerings CU (bread + beer before the tomb, "terukir", f 1057)
 const S6a = (f: number) => dolly([62, D0 + 3.5, -84], [70, D0 + 1.2, -75], pushK(f, 851, 0.002), { fov: 44 });
 const S6b = (f: number) => dolly([67, D0 + 1.7, -79], [70, D0 + 1.1, -75], pushK(f, 890, 0.0025), { fov: 36 });
