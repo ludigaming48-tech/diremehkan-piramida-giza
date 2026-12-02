@@ -60,6 +60,18 @@ export const PARMENTIER: Outfit = { jacket: "#2f5cb5", pants: "#3b3f52", boots: 
 export const FARMER: Outfit = { jacket: "#8a5a34", pants: "#4a3b2a", boots: "#4a3426", hat: "cap", cap: "#c22e2e" };
 export const GUARD: Outfit = { jacket: "#2f4fa0", pants: "#2e3a55", boots: "#1d1b22", hat: "shako", belt: "#f1efe6", buttons: "#e8c45a", rifle: true };
 export const NOBLE: Outfit = { jacket: "#c25a7a", pants: "#3b3f52", boots: "#5a3b2a", hat: "hair", hair: "#f2d06a", dress: "#e8b4c8" };
+/** Piramida Giza cast (STUDY.md): pekerja Mesir — dada telanjang (jacket = warna kulit), kain putih (shendyt),
+ *  rambut hitam; mandor kain putih + selempang emas; arkeolog kacamata + topi pith; tukang roti kain putih.
+ *  FAKTA: bukan budak — tidak ada rantai/cambuk di outfit mana pun. */
+export const WORKER: Outfit = { jacket: "#c99067", pants: "#f2ead8", boots: "#8a6a4a", hat: "hair", hair: "#1a1512", skin: "#c99067" };
+export const OVERSEER: Outfit = { jacket: "#f2ead8", pants: "#f2ead8", boots: "#8a6a4a", hat: "hair", hair: "#1a1512", sash: "#c8a028", buttons: "#c8a028", skin: "#c99067" };
+export const ARCHAEOLOGIST: Outfit = { jacket: "#b59a6a", pants: "#6a5a44", boots: "#4a3426", hat: "cap", cap: "#e8ddc0", glasses: true, skin: "#f5c9a0" };
+export const BAKER: Outfit = { jacket: "#e8ddc0", pants: "#f2ead8", boots: "#8a6a4a", hat: "cap", cap: "#f2ead8", skin: "#c99067" };
+export const worker = (v = 0, extra: Partial<Outfit> = {}): Outfit => {
+  const o: Outfit = { ...WORKER, skin: SKINS[2 + (v % 2)] };
+  if (v % 4 === 1) o.moustache = "#1a1512";
+  return { ...o, ...extra };
+};
 export const SKINS = [SKIN, "#f5c9a0", "#ecd0b6", "#c99067"];
 
 export const soldier = (v = 0, extra: Partial<Outfit> = {}): Outfit => {
@@ -977,4 +989,30 @@ export const fxApothecary = (p: Pen) => {
   p.poly([[240, 240], [460, 240], [450, 268], [250, 268]], "#f6ecd2", 8);
   p.stroke([[400, 250], [470, 150]], 22, "#f6ecd2");
   p.dot(478, 142, 16, "#f6ecd2");
+};
+
+/** ---- Piramida Giza icons (floating reaction props, billboarded) ---- */
+/** round loaf of bread on a 300 x 300 canvas: golden crust, slash marks, pale top */
+export const fxBread = (p: Pen) => {
+  p.ell(150, 175, 105, 70, "#d9a45a", 9);
+  p.ell(150, 175, 105, 70, null, 0);
+  p.ell(120, 145, 30, 16, "#f2cf8f", 0);
+  p.stroke([[110, 150], [140, 170]], 7, "#8a5a34");
+  p.stroke([[150, 140], [180, 160]], 7, "#8a5a34");
+  p.stroke([[185, 150], [210, 168]], 7, "#8a5a34");
+};
+/** beer jug on a 300 x 300 canvas: clay jug, foam on top, handle */
+export const fxBeer = (p: Pen) => {
+  p.poly([[105, 90], [195, 90], [185, 250], [115, 250]], "#b5793a", 9);
+  p.stroke([[195, 110], [245, 130], [240, 200], [188, 215]], 14, "#b5793a");
+  p.ell(150, 88, 48, 18, "#f7ead0", 7);
+  p.ell(130, 70, 16, 14, "#f7ead0", 0); p.ell(170, 66, 18, 15, "#f7ead0", 0);
+  p.ell(150, 180, 40, 28, "#e8c98a", 0);
+};
+/** limestone block on a 300 x 200 canvas: pale stone, chisel seams, lit top */
+export const fxBlock = (p: Pen) => {
+  p.poly([[30, 60], [270, 60], [270, 170], [30, 170]], "#d8c49a", 9);
+  p.stroke([[30, 115], [270, 115]], 5, "#b8a276");
+  p.stroke([[150, 60], [150, 115]], 5, "#b8a276");
+  p.ell(90, 88, 26, 12, "#efe0bd", 0);
 };

@@ -565,6 +565,33 @@ export const furrowHD = () => ctex("furrowHD", 1024, 1024, (g, r) => {
   }
 });
 
+/** Giza desert sand, 1024 px = 8 m x 8 m ground tile: warm pale sand (#d9c08a) with low-contrast dune
+ *  ripple bands, broad tone drift and grit/pebble speckles. Kept low-contrast on purpose (furrowHD lesson):
+ *  under golden light the two-tone shade turns hard stripes blue-violet. */
+export const sandHD = () => ctex("sandHD", 1024, 1024, (g, r) => {
+  const S = 1024;
+  g.fillStyle = "#d9c08a"; g.fillRect(0, 0, S, S);
+  // dune ripples: soft sine bands along y (~0.5 m apart), warm crest / cool trough, alpha <= 0.12
+  for (let y = 0; y < S; y += 4) {
+    const k = (Math.sin((y / S) * Math.PI * 2 * 16) + 1) / 2;
+    g.fillStyle = k > 0.5 ? `rgba(233,205,150,${0.10 * (k - 0.5) * 2})` : `rgba(178,146,102,${0.10 * (0.5 - k) * 2})`;
+    g.fillRect(0, y, S, 4);
+  }
+  for (let i = 0; i < 14; i++) { // broad tone drift
+    const x = U(r, 0, S), y = U(r, 0, S), rad = U(r, 100, 260), light = r() > 0.45;
+    wrap2(S, S, x, y, rad * 1.4, (xx, yy) => blotch(g, xx, yy, rad, 1.4, light ? "233,205,150" : "178,146,102", light ? 0.18 : 0.2));
+  }
+  for (let i = 0; i < 700; i++) { // fine grit
+    g.fillStyle = pick(r, ["rgba(178,146,102,0.35)", "rgba(240,220,170,0.32)", "rgba(150,120,80,0.35)"]);
+    g.beginPath(); g.arc(U(r, 0, S), U(r, 0, S), U(r, 0.8, 2.4), 0, TAU); g.fill();
+  }
+  for (let i = 0; i < 60; i++) { // pebbles
+    const x = U(r, 0, S), y = U(r, 0, S), rad = U(r, 3, 8);
+    g.fillStyle = pick(r, ["#b89a6c", "#cbb184", "#a8875c"]);
+    g.beginPath(); g.ellipse(x, y, rad, rad * 0.7, U(r, 0, Math.PI), 0, TAU); g.fill();
+  }
+});
+
 /** Distant hill wash, 1024 px stretched over a whole hill sphere: very low-contrast olive blotches only
  *  (the sphere UV stretches one tile over 100+ m, so this is broad vegetation mottling, not detail). The
  *  hill material tints it with its own olive colour, so hills stop reading as flat pale-green domes. */

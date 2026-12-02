@@ -1,5 +1,5 @@
-# Render PiramidaShort ("Kentang Curian" / ladang kentang Parmentier, tiruan contoh
-# tutorial KruScTmPReg) di GitHub Actions — GRATIS.
+# Render PiramidaShort (serial "Yang Diremehkan, Ternyata…" #8 — piramida Giza dibangun
+# pekerja terhormat, bukan budak) di GitHub Actions — GRATIS.
 #
 # Kenapa ini: repo PUBLIK di GitHub dapat standard runner (4 vCPU / 16 GB)
 # GRATIS dan TANPA BATAS menit. Pola ini TERBUKTI di repo
@@ -15,14 +15,14 @@
 #   2. Tab Actions > "Render PiramidaShort chunks" > Run workflow > mode: test
 #      dulu (30 frame pertama — membuktikan PiramidaShort jalan di runner).
 #   3. Kalau test lolos, Run workflow > mode: full — 10 job paralel, satu per
-#      rentang (total 1875 frame, 1080x1920, 30 fps, 62.500 dtk).
+#      rentang (total 1903 frame, 1080x1920, 30 fps, 63.433 dtk).
 #   4. Download 10 artifact piramida-giza-p*.zip, taruh di out/piramida-giza/frames-*/,
 #      rakit mp4 bisu dengan ffmpeg lalu mux audio/mix.wav di VM.
 #
-# Rentang (semua frame 3D, dihitung dari TOTAL=1875): p01 0-187 | p02 188-375 | p03 376-563 | p04 564-751 | p05 752-939 | p06 940-1127 | p07 1128-1315 | p08 1316-1503 | p09 1504-1691 | p10 1692-1874.
+# Rentang (semua frame 3D, dihitung dari TOTAL=1903): p01 0-190 | p02 191-381 | p03 382-572 | p04 573-763 | p05 764-954 | p06 955-1145 | p07 1146-1336 | p08 1337-1527 | p09 1528-1718 | p10 1719-1902.
 #
 # Kualitas: jpegQuality 85 per frame (pola FOMO). Estimasi artifact total
-# ~300-380 MB (1875 frame 1080x1920), di bawah jatah 500 MB akun Free.
+# ~300-380 MB (1903 frame 1080x1920), di bawah jatah 500 MB akun Free.
 # TIDAK ada mining / crypto — ini render video biasa (Remotion + Three.js).
 
 name: Render PiramidaShort chunks
@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "test = 30 frame pertama saja (validasi pipeline); full = 10 rentang paralel, 1875 frame"
+        description: "test = 30 frame pertama saja (validasi pipeline); full = 10 rentang paralel, 1903 frame"
         required: true
         default: test
         type: choice
@@ -78,7 +78,7 @@ jobs:
           path: out/demo/frames-piramida-giza-test
           retention-days: 5
 
-  # ---- Mode full: 10 job paralel, 1875 frame (satu per rentang) ----
+  # ---- Mode full: 10 job paralel, 1903 frame (satu per rentang) ----
   render:
     if: inputs.mode == 'full'
     runs-on: ubuntu-24.04
@@ -88,25 +88,25 @@ jobs:
       matrix:
         include:
           - chunk: "p01"
-            range: "0-187"
+            range: "0-190"
           - chunk: "p02"
-            range: "188-375"
+            range: "191-381"
           - chunk: "p03"
-            range: "376-563"
+            range: "382-572"
           - chunk: "p04"
-            range: "564-751"
+            range: "573-763"
           - chunk: "p05"
-            range: "752-939"
+            range: "764-954"
           - chunk: "p06"
-            range: "940-1127"
+            range: "955-1145"
           - chunk: "p07"
-            range: "1128-1315"
+            range: "1146-1336"
           - chunk: "p08"
-            range: "1316-1503"
+            range: "1337-1527"
           - chunk: "p09"
-            range: "1504-1691"
+            range: "1528-1718"
           - chunk: "p10"
-            range: "1692-1874"
+            range: "1719-1902"
     steps:
       - uses: actions/checkout@v4
       - name: Setup Node 22

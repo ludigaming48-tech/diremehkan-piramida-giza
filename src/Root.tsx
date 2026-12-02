@@ -13,7 +13,7 @@ export const RemotionRoot: React.FC = () => {
 			<Composition
 				id="PiramidaShort"
 				component={PiramidaShort}
-				durationInFrames={1875}
+				durationInFrames={1903}
 				fps={30}
 				width={1080}
 				height={1920}
