@@ -112,8 +112,8 @@ const S4a = (f: number) => zoom([0, D0 + 9, 36], [-1, D0 + 2, 54], 50, pushK(f, 
 const S4b = (f: number) => zoom([0, D0 + 7, 44], [-1, D0 + 3.5, 55], 44, pushK(f, 575, 0.0012)); // FIX v2: look naik (dulu menunduk ~45 drajat, f600 hanya tanah); sudut ~17 drajat
 const S4c = (f: number) => dolly([0.5, D0 + 3.5, 43], [-1.5, D0 + 1.9, 52], pushK(f, 630, 0.002, 0.006, 30), { fov: 42 });
 // shot 5 (bakery + granary): bakery wide (ovens + smoke) -> baker CU with bread
-const S5a = (f: number) => dolly([-10, D0 + 2.4, 60], [-16, D0 + 1.5, 70], pushK(f, 683, 0.002), { fov: 44 });
-const S5b = (f: number) => dolly([-13.5, D0 + 1.8, 65.5], [-16, D0 + 1.6, 70], pushK(f, 769, 0.0025), { fov: 36 });
+const S5a = (f: number) => dolly([2, D0 + 2.5, 60], [-11, D0 + 2.5, 70], pushK(f, 683, 0.002), { fov: 40 }); // FIX v3: dulu kamera [-10,8.4,60] DI DALAM rumah bata baris barat (x -17..-9, z 56,5-66) -> 100% dinding f683-851; kini dari tengah jalan lihat fasad toko roti + papan ROTI
+const S5b = (f: number) => dolly([-4, D0 + 2, 64], [-11, D0 + 1.6, 70], pushK(f, 769, 0.0025), { fov: 36 }); // FIX v3: dulu [-13.5,7.8,65.5] juga di dalam rumah yang sama; kini dari jalan, dekat ke fasad + baker CU (DOF focus eyesAt(-16,70) tetap)
 // shot 6 (tomb field): stelae wide -> offerings CU (bread + beer before the tomb, "terukir", f 1057)
 const S6a = (f: number) => dolly([62, D0 + 3.5, -84], [70, D0 + 1.2, -75], pushK(f, 851, 0.002), { fov: 44 });
 const S6b = (f: number) => dolly([67, D0 + 1.7, -79], [70, D0 + 1.1, -75], pushK(f, 890, 0.0025), { fov: 36 });
