@@ -560,11 +560,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [sh(1), [tcx + 1.0 * T.a + 4 * u, sh(1)[1] + 0.25 * HH], [tcx + 0.55 * T.a, sh(1)[1] + 0.15 * HH]], front: true });
       arms.push({ pts: [sh(-1), [tcx - (1.1 * T.a + 6 * u), sh(-1)[1] + 0.4 * HH], [tcx - (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
     } else if (reach === "knead") {
-      // §8e: tangan naik sh-0.15 -> sh-0.70*HH (tangan 0,87-0,94 m). BERSAMA restage §8e (pengulen ke utara
-      // meja, adonan ke tepi selatan meja) tangan mendarat DI ATAS adonan (0,84-1,06 m) + lolos tepi meja
-      // (+0,025-0,06 m di garis bidik kamera D0+1,2) — dihitung proyeksi, BUKAN dari angka lengan. Tanpa
-      // restage, tangan setinggi ini = pose melambai; DENGAN restage, adonan tepat di tangan = menekan adonan.
-      for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.0 * T.a + 4 * u), sh(side)[1] + 0.25 * HH], [tcx + side * (0.75 * T.a), sh(side)[1] - 0.70 * HH]], front: true });
+      // §8e fix1: tangan TURUN sh-0.70 -> sh+0.15*HH (tangan ~0,48 m, di pangkuan, maju ke bangku rendah).
+      // Restage §8e (tangan 0,87-0,94 m di atas meja 0,9 m) GAGAL: tangan DI BAWAH atas meja → teroklusi
+      // (f800 §8e hanya kepala). Kini adonan di BANGKU RENDAH (-8,5,44,0; 0,44-0,66 m) sebaris bidik melalui
+      // tangan — tangan di pangkuan mendarat DI ATAS adonan + lolos tepi bangku +0,085 m (dihitung proyeksi).
+      for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.0 * T.a + 4 * u), sh(side)[1] + 0.25 * HH], [tcx + side * (0.75 * T.a), sh(side)[1] + 0.15 * HH]], front: true });
     } else for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   }
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
@@ -1089,10 +1089,11 @@ export const fxQuill = (p: Pen) => {
   }
   p.poly([[138, 232], [162, 232], [156, 286], [144, 286]], "#2b2b26", 7);
 };
-/** §8e — haul rope on a 400 x 80 canvas: satu tali tarik kereta (S1b). Garis tebal + rim tinta (Pen.line,
- *  seperti tali ayunan) dari KANAN-ATAS (tangan regu paling belakang, ~0,50 m) ke KIRI-BAWAH (muka kereta,
- *  ~0,55 m) — arah itu cocok dgn kamera S1b §8e (tangan di kanan-atas, kereta di kiri-bawah di layar).
- *  Billboard dipasang cast.ts di tengah tali (x kolom, D0+0,53, (z0+64,54)/2) dgn w mengikuti panjang tali. */
+/** §8e — haul rope on a 400 x 60 canvas: satu tali tarik kereta (S1b). Garis tebal + rim tinta (Pen.line,
+ *  seperti tali ayunan) dari KANAN (tangan regu paling belakang, ~0,50 m) ke KIRI (muka kereta, ~0,55 m) —
+ *  hampir horizontal, turun tipis ke kiri (dihitung proyeksi kamera fix1 (166,53): grip 72,7%/52,1% → kereta
+ *  50,8%/29,7%, Δy hanya +0,3-0,4%). Billboard dipasang cast.ts di tengah tali (x kolom, D0+0,53,
+ *  (z0+64,54)/2) dgn w = ropeLen·0,67 (Δx tali 22% ≈ 2,18 m di 18 m) + h 0,33. */
 export const fxRope = (p: Pen) => {
-  p.line([[385, 18], [15, 62]], "#a07a4c", 14);
+  p.line([[385, 22], [15, 38]], "#a07a4c", 14);
 };

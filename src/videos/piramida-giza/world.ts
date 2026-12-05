@@ -444,7 +444,7 @@ export class World {
     soot.layers.set(NOINK); soot.position.set(-10.88, D0 + 2.3, 44); soot.rotation.y = Math.PI / 2; R.add(soot);
     // adonan + penggiling di meja adonan; gulungan + tempat tinta di meja gulungan
     const dough = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8), lam("doughV2", () => ({ color: "#e8d5a8" })));
-    dough.scale.y = 0.45; dough.position.set(-9.15, D0 + 0.95, 45.1); R.add(dough); // §8e (B): dulu (-9.15,44.7) = 0,2 m di utara pengulen (di belakang torso = teroklusi, f800 §8d adonan TAK KELIHATAN); kini (-9.15,45.1) = tepi SELATAN meja (di atas meja 0,8-0,9), di depan pengulen (-10.0,46.2) — segaris bidik, tangan reach mendarat di atasnya (dihitung proyeksi)
+    dough.scale.y = 0.45; dough.position.set(-8.5, D0 + 0.55, 44.0); R.add(dough); // §8e fix1 (B): dulu (-9.15,45.1) di tepi selatan meja — GAGAL (f800 §8e adonan tak tersentuh tangan, tangan di balik meja); kini di BANGKU RENDAH (-8,5,44,0; atas 0,5 m) SEBARIS BIDIK melalui tangan pengulen (-9,0,44,5): tangan sh+0,15*HH (~0,48 m) mendarat DI ATAS adonan (0,44-0,66 m) (dihitung proyeksi)
     const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 8), M.wood);
     pin.rotation.z = Math.PI / 2; pin.position.set(-9.2, D0 + 0.95, 45.25); R.add(pin);
     const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.6, 10), lam("papyrusV2", () => ({ color: "#f2e8c8" })));
@@ -468,6 +468,11 @@ export class World {
     v2b.add(boxGeo(V(-10.8, D0 + 0.8, 45.0), V(-9.2, D0 + 0.9, 46.0), 2), M.wood);
     for (const [lx, lz] of [[-10.7, 45.1], [-9.3, 45.1], [-10.7, 45.9], [-9.3, 45.9]] as const)
       v2b.add(boxGeo(V(lx, D0, lz), V(lx + 0.1, D0 + 0.8, lz + 0.1), 2), M.wood);
+    // bangku rendah uleni (-8.5,44.0) + kaki — §8e fix1 (B): adonan di atasnya (bukan di meja utama 0,9 m —
+    // tangan pengulen duduk tak sampai); atas 0,5 m < bahu duduk 0,59 m, jadi bangku tak menutupi badan.
+    v2b.add(boxGeo(V(-9.1, D0 + 0.45, 43.7), V(-7.9, D0 + 0.5, 44.3), 2), M.wood);
+    for (const [lx, lz] of [[-9.0, 43.8], [-8.0, 43.8], [-9.0, 44.2], [-8.0, 44.2]] as const)
+      v2b.add(boxGeo(V(lx, D0, lz), V(lx + 0.1, D0 + 0.45, lz + 0.1), 2), M.wood);
     // rak roti di fasad (x -11..-10.4, z 47..48) + roti di rak bawah
     v2b.add(boxGeo(V(-10.9, D0, 47.1), V(-10.8, D0 + 1.6, 47.2), 2), M.wood);
     v2b.add(boxGeo(V(-10.9, D0, 47.9), V(-10.8, D0 + 1.6, 48.0), 2), M.wood);

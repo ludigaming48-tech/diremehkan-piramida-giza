@@ -323,13 +323,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // = "berdiri di sekitar kotak/panggung", f100 §8d); kini z0=66,5+t*0,55 (f100: 68,33/69,63/70,93 —
       // regu di DEPAN kereta, menarik ke +z). Tali fxRope (2, satu per kolom) dari grip regu paling belakang
       // (x kolom, ~0,50 m, z0-0,26) ke muka utara kereta (x kolom, 0,55 m, 64,8); tengah + w mengikuti z0
-      // (tali 2,8 m f60 → 3,5 m f100 → 4,3 m f143). Kamera S1b §8e (169,49) bidik (178,5,65) — regu + kereta
-      // + mandor seframe (dihitung proyeksi f100: regu 56-86% x, kereta 40-67% x, mandor 26,6%).
+      // (tali 2,8 m f60 → 3,5 m f100 → 4,3 m f143). Kamera S1b §8e fix1 (166,53) bidik (178,66) — (169,49)
+      // GAGAL (dinding tier-0); regu + kereta + mandor seframe (dihitung proyeksi f100: regu 54-88% x,
+      // kereta 30-51% x, mandor 19,3%, kerucut 67,7%).
       const z0 = 66.5 + t * 0.55;
       for (let i = 0; i < 6; i++) haul(cam, t, out, i, i % 2 ? 179.6 : 176.8, z0 + Math.floor(i / 2) * 1.3, i % 3 === 0 ? "nervous" : "stern");
       for (const xc of [176.8, 179.6]) {
         const ropeLen = z0 - 65.06; // grip (z0-0,26) -> muka kereta (64,8)
-        out.fx.push({ key: `rope-haul|${xc}`, cw: 400, ch: 80, draw: fxRope, x: xc, y: D0 + 0.53, z: (z0 + 64.54) / 2, w: ropeLen * 0.45, h: 0.32 });
+        out.fx.push({ key: `rope-haul|${xc}`, cw: 400, ch: 60, draw: fxRope, x: xc, y: D0 + 0.53, z: (z0 + 64.54) / 2, w: ropeLen * 0.67, h: 0.33 });
       }
       stand(cam, t, out, OVER, 181.5, 65, "stern"); // v2 FIX2: dulu (183.2,67) = 22° dari sumbu bidik S1b baru, di luar tepi kanan; kini (181.5,65) masuk frame
     }
@@ -388,15 +389,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (t >= 19.17 && t < 21.37) pointStand(cam, t, out, ARCH, -2, 50, t >= 19.48 ? "grin" : "shock"); // S4b: ARCH menunjuk utara
     if (t >= 21.37) hammerStand(cam, t, out, 30, 4.2, 58.5, 1.2, "stern"); // S4c: palu CU (blok dunia di 4.2,57.5)
   } else if (id === 5) { // ROTI (22,77-28,37): toko PINDAH ke z=44 — pengulen SIT + pemuat PUSH ke mulut oven
-    // pengulen SIT di UTARA meja adonan (di belakang meja, menghadap kamera + meja) — §8e (B): dulu (-9.0,44.5)
-    // di SELATAN meja (depan meja) — adonan (-9.15,44.7) tepat di belakang torso = TEROKLUSI badan (f800 §8d:
-    // adonan TAK KELIHATAN, tangan di bawah adonan); kini (-10.0,46.2) segaris bidik melalui adonan (-9.15,45.1)
-    // di tepi selatan meja — meja di antara pengulen dan kamera (foreground ledge, pola S3b), adonan di depan
-    // pengulen, tangan reach knead (sh-0.70*HH, 0,87-0,94 m) mendarat DI ATAS adonan (dihitung proyeksi).
-    // expr smile (bukan neutral): mata neutral = lid/lid (selalu terpejam di f800 §8d); smile = dot/dot terbuka.
-    out.places.push(person(cam, { i: 40, o: BAKER, okey: "bake" }, -10.0, D0, 46.2, { side: false, mirror: false },
-      { mode: "sit", expr: "smile", blink: lidAt(t, 40), tilt: q(Math.sin(t * Math.PI * 2 * 1.2) * 6, 30), reach: "knead" }, {}, 1)); // §8: reach "knead" — dua lengan depan ke adonan di tepi selatan meja (dulu tangan menggantung di sisi, adonan 1 m di utara)
-    blob(out, -10.0, D0, 46.2);
+    // pengulen SIT di SELATAN meja adonan (depan meja, menghadap kamera + meja) — §8e fix1 (B): restage §8e
+    // (pengulen ke UTARA meja (-10,0,46,2)) GAGAL: meja 0,9 m > bahu duduk 0,59 m → tangan 0,88 m DI BAWAH atas
+    // meja (teroklusi; f800 §8e hanya kepala di atas meja) + MERUSAK S5a (f720 §8e pengulen kecil di tepi kiri).
+    // Kini kembali ke (-9,0,44,5) (posisi §8d, badan penuh terlihat) + adonan di BANGKU RENDAH (-8,5,44,0)
+    // sebaris bidik melalui tangan: tangan reach knead (sh+0,15*HH, ~0,48 m, di pangkuan) mendarat DI ATAS
+    // adonan (0,44-0,66 m) + lolos tepi bangku +0,085 m (dihitung proyeksi). expr smile: mata neutral = lid/lid
+    // (selalu terpejam di f800 §8d); smile = dot/dot terbuka.
+    out.places.push(person(cam, { i: 40, o: BAKER, okey: "bake" }, -9.0, D0, 44.5, { side: false, mirror: false },
+      { mode: "sit", expr: "smile", blink: lidAt(t, 40), tilt: q(Math.sin(t * Math.PI * 2 * 1.2) * 6, 30), reach: "knead" }, {}, 1)); // §8: reach "knead" — dua lengan depan ke adonan di bangku rendah (dulu tangan menggantung di sisi, adonan 1 m di utara)
+    blob(out, -9.0, D0, 44.5);
     // pemuat side-PUSH ke mulut oven (-11,44), tangan ke mulut oven (rendah-depan)
     pushSide(cam, t, out, 41, -10.5, 43.5, -1, 0, 0.8, "stern", BAKER, "bake", [500, 750]);
     // fxBread: roti dari tangan pemuat -> mulut oven, 26.28-26.8 dtk ("memanggang")
