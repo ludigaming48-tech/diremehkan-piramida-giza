@@ -444,13 +444,13 @@ export class World {
     soot.layers.set(NOINK); soot.position.set(-10.88, D0 + 2.3, 44); soot.rotation.y = Math.PI / 2; R.add(soot);
     // adonan + penggiling di meja adonan; gulungan + tempat tinta di meja gulungan
     const dough = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8), lam("doughV2", () => ({ color: "#e8d5a8" })));
-    dough.scale.y = 0.45; dough.position.set(-9.6, D0 + 0.95, 45.15); R.add(dough); // §8: dulu (-10.3,45.5) = tengah meja, 1 m di utara pengulen — tangan tak sampai; kini tepi selatan meja, di depan pengulen (-9.0,44.5), segaris dgn lengan reach "knead"
+    dough.scale.y = 0.45; dough.position.set(-9.3, D0 + 0.95, 45.1); R.add(dough); // §8b: dulu (-9.6,45.15) — 7% layar dari tangan kiri pengulen; kini (-9.3,45.1) = tepat di depan tangan kiri (lengan reach "knead"), segaris
     const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 8), M.wood);
     pin.rotation.z = Math.PI / 2; pin.position.set(-9.2, D0 + 0.95, 45.25); R.add(pin);
-    const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.9, 10), lam("papyrusV2", () => ({ color: "#f2e8c8" })));
-    scroll.rotation.z = Math.PI / 2; scroll.position.set(67.8, D0 + 0.92, -76.6); R.add(scroll); // §8: dulu -73.5 = di UTARA Herodotus (di belakang punggungnya — tak bisa ditulis); kini -76.6 = di atas meja selatan, di depan dadanya
+    const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.6, 10), lam("papyrusV2", () => ({ color: "#f2e8c8" })));
+    scroll.rotation.z = Math.PI / 2; scroll.position.set(67.6, D0 + 0.92, -76.6); R.add(scroll); // §8b: dulu panjang 0,9 m di tengah (67.8) = bentang 90% frame, menutup mulut/dagu Herodotus; kini 0,6 m geser barat (67.3..67.9) — mulut bebas, pena (67.55) di atas gulungan
     const ink = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.12, 8), M.door);
-    ink.position.set(68.2, D0 + 0.92, -76.4); R.add(ink);
+    ink.position.set(67.95, D0 + 0.92, -76.4); R.add(ink); // §8b: dulu (68.2) = tepi kiri frame; kini di ujung timur gulungan
     // koper emas (taruhan S2 + tertinggal S10) di (183,75)
     const gold = lam("goldV2", () => ({ color: "#d9a441" }));
     const sc = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.25), gold);
@@ -492,7 +492,7 @@ export class World {
       v2b.add(boxGeo(V(lx, D0, lz), V(lx + 0.1, D0 + 0.75, lz + 0.1), 2), M.wood);
     // karung gandum di jalan + pot tanah di depan rumah
     const sackM = lam("sackV2", () => ({ color: "#a8744a" }));
-    for (const [x, z] of [[-8, 57], [-8, 63], [8, 59], [8, 65], [-9, 46], [-8, 43]] as const) // v2 FIX (still f800): karung (-9,42) + W(7) di sumbu bidik S5b lama — pindah ke (-8,43) agar tak jadi kubus cokelat raksasa di foreground tengah
+    for (const [x, z] of [[-8, 57], [-8, 63], [8, 59], [8, 65], [-9, 46], [-6, 48]] as const) // §8b: karung (-8,43) = kubus cokelat raksasa di TENGAH foreground S5b, menutup pengulen + meja adonan (still f800 §8); kini (-6,48) = tepi kanan frame, di luar sumbu bidik S5b
       v2b.add(boxGeo(V(x - 0.3, D0, z - 0.3), V(x + 0.3, D0 + 0.5, z + 0.3), 2), sackM);
     const potM = lam("potV2", () => ({ color: "#b5793a" }));
     for (const [x, z] of [[-11, 50], [11, 52], [-11, 60], [11, 62]] as const)

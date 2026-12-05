@@ -339,7 +339,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         { mode: "sit", expr: t >= 14.5 ? "grin" : "neutral", blink: lidAt(t, 1), reach: "write" }, {}, 1));
       blob(out, 67.8, D0, -75.8);
       out.fx.push({ key: "quill-write", cw: 300, ch: 300, draw: fxQuill,
-        x: 68.05 + Math.sin(t * Math.PI * 2 * 2) * 0.02, y: D0 + 0.95, z: -76.4 + Math.cos(t * Math.PI * 2 * 2) * 0.02, w: 0.28, h: 0.28 }); // §8: dulu (68.4,-75.5) = 0,6 m dari pusat badan, 9,7° dari sumbu (hfov ±11,6°) = tepi kiri frame, melayang; kini (68.05,-76.4) = di tangan kanan (lengan reach) di atas gulungan di meja selatan — tangan+pena+gulungan seframe
+        x: 67.55 + Math.sin(t * Math.PI * 2 * 2) * 0.02, y: D0 + 0.95, z: -76.4 + Math.cos(t * Math.PI * 2 * 2) * 0.02, w: 0.28, h: 0.28 }); // §8b (still f400 §8): dulu x 68.05 = TIMUR pusat = tangan KIRI (layar-kiri), sementara lengan reach "write" = tangan KANAN (barat, layar-kanan) — pena dan tangan di sisi berlawanan; kini 67.55 = di tangan kanan di atas gulungan. Gulungan juga dipendekkan 0.9 -> 0.6 m (dulu menutup mulut/dagu, bentang 90% frame)
       stand(cam, t, out, W(1), 72, -72.5, "neutral"); // pekerja di latar mastaba
     }
   } else if (id === 4) { // KOTA (17,43-22,77): S4a crane jalan hidup -> S4b ARCH menunjuk utara -> S4c palu CU
