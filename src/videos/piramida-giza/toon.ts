@@ -69,9 +69,22 @@ export const ARCHAEOLOGIST: Outfit = { jacket: "#b59a6a", pants: "#6a5a44", boot
 export const BAKER: Outfit = { jacket: "#e8ddc0", pants: "#f2ead8", boots: "#8a6a4a", hat: "cap", cap: "#f2ead8", skin: "#c99067" };
 /** v2 — sineas Hollywood (S2a/S10a): jas gelap + topi + kumis, beda total dari pekerja Mesir (dada telanjang/kain putih). */
 export const HOLLYWOOD: Outfit = { jacket: "#2e2a36", pants: "#2e2a36", boots: "#1d1b22", hat: "cap", cap: "#4a4653", moustache: "#1a1512", buttons: "#e8c45a", skin: "#f5c9a0" };
+/** §8e — linen celup REDUP (madder / indigo / oker / malachite), 1 dari 5 tetap putih tak bercelup.
+ *  Warna "masuk akal" (celup alami Mesir kuno, bukan plastik): dipakai sebagai KILT (pants) + selempang
+ *  senada sesekali — dada tetap telanjang (jacket = kulit), jadi variasi warna ada di pakaian, bukan kulit. */
+const DYE: [string, string][] = [
+  ["#9e4a38", "#7a3a2c"], // madder red
+  ["#41597a", "#2f4258"], // indigo blue
+  ["#a8823c", "#7d6228"], // ochre
+  ["#5f6b4a", "#46503a"], // malachite green
+  ["#f2ead8", ""],        // undyed white
+];
 export const worker = (v = 0, extra: Partial<Outfit> = {}): Outfit => {
   const o: Outfit = { ...WORKER, skin: SKINS[2 + (v % 2)] };
   if (v % 4 === 1) o.moustache = "#1a1512";
+  const d = DYE[((v % 5) + 5) % 5];
+  o.pants = d[0];
+  if (d[1] && v % 3 === 0) o.sash = d[1];
   return { ...o, ...extra };
 };
 export const SKINS = [SKIN, "#f5c9a0", "#ecd0b6", "#c99067"];
@@ -547,8 +560,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [sh(1), [tcx + 1.0 * T.a + 4 * u, sh(1)[1] + 0.25 * HH], [tcx + 0.55 * T.a, sh(1)[1] + 0.15 * HH]], front: true });
       arms.push({ pts: [sh(-1), [tcx - (1.1 * T.a + 6 * u), sh(-1)[1] + 0.4 * HH], [tcx - (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
     } else if (reach === "knead") {
-      // §8d: tangan naik lagi sh-0.05 -> sh-0.15*HH (crop f800 §8c: tangan masih ~2% di bawah adonan di layar).
-      for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.0 * T.a + 4 * u), sh(side)[1] + 0.25 * HH], [tcx + side * (0.75 * T.a), sh(side)[1] - 0.15 * HH]], front: true });
+      // §8e: tangan naik sh-0.15 -> sh-0.70*HH (tangan 0,87-0,94 m). BERSAMA restage §8e (pengulen ke utara
+      // meja, adonan ke tepi selatan meja) tangan mendarat DI ATAS adonan (0,84-1,06 m) + lolos tepi meja
+      // (+0,025-0,06 m di garis bidik kamera D0+1,2) — dihitung proyeksi, BUKAN dari angka lengan. Tanpa
+      // restage, tangan setinggi ini = pose melambai; DENGAN restage, adonan tepat di tangan = menekan adonan.
+      for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.0 * T.a + 4 * u), sh(side)[1] + 0.25 * HH], [tcx + side * (0.75 * T.a), sh(side)[1] - 0.70 * HH]], front: true });
     } else for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   }
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
@@ -645,7 +661,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
 };
 
 export type SideOpts = {
-  phase?: number; expr?: Expr; mode?: "march" | "stand" | "swing" | "push"; blink?: boolean | number; stomp?: number; pose?: number;
+  phase?: number; expr?: Expr; mode?: "march" | "stand" | "swing" | "push" | "haul"; blink?: boolean | number; stomp?: number; pose?: number;
   /** step length as a multiple of 0.8 m (370 units): matches 1.6 m/s at 2 steps/s; scale by the view's foreshortening */
   stride?: number; light?: number; seed?: number;
   /** push mode: where the hands land at pose 1, in final canvas units (e.g. the swing kid's back) */
@@ -675,7 +691,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   type LegS = { ank: P2; pitch: number; near: boolean };
   const legs: LegS[] = [];
   let hipY = ankY - legLen * 0.995, lean = 0, nearFwd = 0;
-  if (mode === "march") {
+  if (mode === "march" || mode === "haul") {
     const S = 370 * stride, liftH = Math.max(22, 40 + 70 * (stomp - 1));
     const st = (ph: number) => {
       const c = (((phase + ph) % 1) + 1) % 1;
@@ -688,8 +704,9 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     hipY = ankY - Math.sqrt(Math.max(1, Leff * Leff - stance.x * stance.x));
     for (const [L, near] of [[fL, false], [nL, true]] as const)
       legs.push({ ank: [300 + L.x, ankY - L.h], pitch: L.stance ? 0 : rad(35 * Math.sin(Math.PI * L.s) * (1 - 1.6 * L.s)), near });
-    lean = 4 + 3 * Math.cos(2 * two * phase); // 7 deg at contact, 1 deg at passing
-    nearFwd = nL.x / (S / 2);
+    // §8e haul: condong maju TETAP 12° (menarik beban, bukan melangkah santai) + lengan tak berayun (genggam tali)
+    lean = mode === "haul" ? 12 : 4 + 3 * Math.cos(2 * two * phase); // march: 7 deg at contact, 1 deg at passing
+    nearFwd = mode === "haul" ? 0 : nL.x / (S / 2);
   } else if (mode === "push") {
     hipY = ankY - 0.87 * legLen;
     legs.push({ ank: [300 - 0.5 * legLen, ankY], pitch: rad(-8), near: false }, { ank: [300 + 0.32 * legLen, ankY], pitch: 0, near: true });
@@ -740,6 +757,14 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     }
     near = [S, [(S[0] + hN[0]) / 2, (S[1] + hN[1]) / 2 + 0.06 * HH], hN];
     far = [S, [(S[0] + hN[0]) / 2 - 4 * u, (S[1] + hN[1]) / 2 - 0.02 * HH], [hN[0] - 6 * u, hN[1] - 0.08 * HH]];
+  } else if (mode === "haul") {
+    // §8e (S1b): dua lengan meraih KE BELAKANG (ke kereta, -z = kiri layar) menggenggam tali — grip ~0,26 m
+    // di belakang badan, sedikit di bawah bahu (tali di ~0,50 m, fxRope menyambung dari grip ini ke kereta).
+    // Lengan digambar di dalam rotasi lean, jadi grip ikut condong maju bersama torso (benar: badan condong
+    // ke arah jalan, tangan tetap di tali di belakang).
+    const gN: P2 = [S[0] - 0.55 * HH, S[1] + 0.18 * HH], gF: P2 = [S[0] - 0.48 * HH, S[1] + 0.10 * HH];
+    near = [S, [(S[0] + gN[0]) / 2, (S[1] + gN[1]) / 2 + 0.04 * HH], gN];
+    far = [S, [(S[0] + gF[0]) / 2 - 4 * u, (S[1] + gF[1]) / 2 - 0.02 * HH], [gF[0] - 6 * u, gF[1] - 0.08 * HH]];
   } else if (rifle) { near = [S, [S[0] - 4 * u, S[1] + 0.42 * HH], B0]; far = mode === "march" ? swingArm(rad(30) * nearFwd) : swingArm(0); }
   else { near = swingArm(rad(-30) * nearFwd); far = mode === "march" ? swingArm(rad(30) * nearFwd) : null; }
   if (far) { p.stroke(curve(far[0], far[1], far[2]), 5.2 * u, farArm); p.dot(far[2][0], far[2][1], 5.5 * u); }
@@ -1063,4 +1088,11 @@ export const fxQuill = (p: Pen) => {
     p.stroke([[150, y], [122, y - 18]], 4, "#c9c2ae");
   }
   p.poly([[138, 232], [162, 232], [156, 286], [144, 286]], "#2b2b26", 7);
+};
+/** §8e — haul rope on a 400 x 80 canvas: satu tali tarik kereta (S1b). Garis tebal + rim tinta (Pen.line,
+ *  seperti tali ayunan) dari KANAN-ATAS (tangan regu paling belakang, ~0,50 m) ke KIRI-BAWAH (muka kereta,
+ *  ~0,55 m) — arah itu cocok dgn kamera S1b §8e (tangan di kanan-atas, kereta di kiri-bawah di layar).
+ *  Billboard dipasang cast.ts di tengah tali (x kolom, D0+0,53, (z0+64,54)/2) dgn w mengikuti panjang tali. */
+export const fxRope = (p: Pen) => {
+  p.line([[385, 18], [15, 62]], "#a07a4c", 14);
 };

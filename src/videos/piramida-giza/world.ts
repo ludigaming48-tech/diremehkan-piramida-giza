@@ -444,7 +444,7 @@ export class World {
     soot.layers.set(NOINK); soot.position.set(-10.88, D0 + 2.3, 44); soot.rotation.y = Math.PI / 2; R.add(soot);
     // adonan + penggiling di meja adonan; gulungan + tempat tinta di meja gulungan
     const dough = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8), lam("doughV2", () => ({ color: "#e8d5a8" })));
-    dough.scale.y = 0.45; dough.position.set(-9.15, D0 + 0.95, 44.7); R.add(dough); // §8d (crop f800 §8c): dulu (-9.3,45.1) = 0,6 m di utara pengulen (tengah meja) — di layar 5–7% DI ATAS tangan (jauh = tinggi) + 7% di kiri, tangan tak pernah menyentuh; kini (-9.15,44.7) = 0,2 m di depan pengulen, tepi dekat meja (tempat pengulen sungguhan bekerja) + tengah di antara kedua tangan — adonan turun + geser ke tangan
+    dough.scale.y = 0.45; dough.position.set(-9.15, D0 + 0.95, 45.1); R.add(dough); // §8e (B): dulu (-9.15,44.7) = 0,2 m di utara pengulen (di belakang torso = teroklusi, f800 §8d adonan TAK KELIHATAN); kini (-9.15,45.1) = tepi SELATAN meja (di atas meja 0,8-0,9), di depan pengulen (-10.0,46.2) — segaris bidik, tangan reach mendarat di atasnya (dihitung proyeksi)
     const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 8), M.wood);
     pin.rotation.z = Math.PI / 2; pin.position.set(-9.2, D0 + 0.95, 45.25); R.add(pin);
     const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.6, 10), lam("papyrusV2", () => ({ color: "#f2e8c8" })));

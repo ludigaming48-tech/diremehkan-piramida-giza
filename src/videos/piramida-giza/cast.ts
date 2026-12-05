@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import {
   Pen, bodyFront, bodySide, worker, WORKER, OVERSEER, ARCHAEOLOGIST, BAKER, HOLLYWOOD,
-  fxBurst, fxSack, fxBread, fxBeer, fxShadow, fxContact, fxBone, fxBreadPyramid, fxQuill,
+  fxBurst, fxSack, fxBread, fxBeer, fxShadow, fxContact, fxBone, fxBreadPyramid, fxQuill, fxRope,
   fxBlock, fxPuff,
   Outfit, Expr, FrontOpts, SideOpts,
 } from "./toon";
@@ -230,18 +230,22 @@ const stand = (cam: CamInfo, t: number, out: Stage, who: Who, x: number, z: numb
     { mode: "stand", expr, blink: lidAt(t, who.i), wave }, {}, scale));
   blob(out, x, y, z, scale);
 };
-/** a worker hauling toward +z (the sled team): side view, marching in step, leaning into the rope */
+/** a worker hauling toward +z (the sled team): side view, marching in step, leaning into the rope.
+ *  §8e: mode "haul" (condong maju 12° + lengan meraih ke belakang menggenggam tali, bukan march biasa) —
+ *  regu di UTARA kereta (menarik ke +z), tali fxRope menyambung grip ke muka kereta (lihat stage id 1).
+ *  okey w${i%60}: outfit worker() kini periodik 60 (kulit %2, kumis %4, celup %5, selempang %3) — %4 lama
+ *  akan menabrakkan kanvas pekerja dgn celup berbeda (key pool = okey + pose saja). */
 const haul = (cam: CamInfo, t: number, out: Stage, i: number, x: number, z: number, expr: Expr) => {
   const ph = q(((t * 1.6 + i * 0.13) % 1), 120);
   const view = viewOf(cam, x, z, 0, 1);
-  const who: Who = { i: 100 + i, o: worker(i), okey: `w${i % 4}` };
+  const who: Who = { i: 100 + i, o: worker(i), okey: `w${i % 60}` };
   const fo: FrontOpts = { mode: "march", phase: ph, expr, blink: lidAt(t, 100 + i), lift: 40 };
-  const so: SideOpts = { mode: "march", phase: ph, expr, stomp: 1, stride: view.fs };
+  const so: SideOpts = { mode: "haul", phase: ph, expr, stomp: 1, stride: view.fs };
   out.places.push(person(cam, who, x, D0, z, view, fo, so));
   blob(out, x, D0, z);
 };
 /** a worker strolling (walking off in shifts / through the city) along (dx, dz) */
-const stroll = (cam: CamInfo, t: number, out: Stage, i: number, x: number, z: number, dx: number, dz: number, expr: Expr, o: Outfit = worker(i), okey = `w${i % 4}`, scale = 1) => {
+const stroll = (cam: CamInfo, t: number, out: Stage, i: number, x: number, z: number, dx: number, dz: number, expr: Expr, o: Outfit = worker(i), okey = `w${i % 60}`, scale = 1) => {
   const ph = q(((t * 1.4 + i * 0.21) % 1), 120);
   const view = viewOf(cam, x, z, dx, dz);
   const who: Who = { i: 200 + i, o, okey };
@@ -251,7 +255,7 @@ const stroll = (cam: CamInfo, t: number, out: Stage, i: number, x: number, z: nu
 };
 /** v2 — a worker pushing toward (dx, dz): side view, leaning into the load, pose 0..1 (strain).
  *  `hand` = canvas target where the hands land at pose 1 (e.g. the oven mouth, low-forward). */
-const pushSide = (cam: CamInfo, t: number, out: Stage, i: number, x: number, z: number, dx: number, dz: number, pose: number, expr: Expr, o: Outfit = worker(i), okey = `w${i % 4}`, hand?: [number, number]) => {
+const pushSide = (cam: CamInfo, t: number, out: Stage, i: number, x: number, z: number, dx: number, dz: number, pose: number, expr: Expr, o: Outfit = worker(i), okey = `w${i % 60}`, hand?: [number, number]) => {
   const view = viewOf(cam, x, z, dx, dz);
   const who: Who = { i: 400 + i, o, okey };
   out.places.push(person(cam, who, x, D0, z, view,
@@ -263,7 +267,7 @@ const pushSide = (cam: CamInfo, t: number, out: Stage, i: number, x: number, z: 
  *  phaseOff staggers two hammers (opposite phase = half a cycle). */
 const hammerStand = (cam: CamInfo, t: number, out: Stage, i: number, x: number, z: number, hz = 1.2, expr: Expr = "stern", phaseOff = 0) => {
   const k = q((Math.sin((t + phaseOff) * Math.PI * 2 * hz) + 1) / 2, 30);
-  const who: Who = { i: 500 + i, o: worker(i), okey: `w${i % 4}` };
+  const who: Who = { i: 500 + i, o: worker(i), okey: `w${i % 60}` };
   out.places.push(person(cam, who, x, D0, z, { side: false, mirror: false },
     { mode: "stand", expr, blink: lidAt(t, 500 + i), prop: ["hammer", k] }, {}, 1));
   blob(out, x, D0, z);
@@ -277,7 +281,7 @@ const pointStand = (cam: CamInfo, t: number, out: Stage, who: Who, x: number, z:
 };
 /** v2 — a worker sitting and eating: head bobs (eating), grin/laugh. Sits at bench height (hip ~D0+0.5). */
 const eatSit = (cam: CamInfo, t: number, out: Stage, i: number, x: number, z: number, expr: Expr) => {
-  const who: Who = { i: 600 + i, o: worker(i), okey: `w${i % 4}` };
+  const who: Who = { i: 600 + i, o: worker(i), okey: `w${i % 60}` };
   out.places.push(person(cam, who, x, D0, z, { side: false, mirror: false },
     { mode: "sit", expr, blink: lidAt(t, 600 + i), headTilt: q(Math.sin(t * Math.PI * 2 * 1.5 + i * 1.7) * 0.15, 30) }, {}, 1));
   blob(out, x, D0, z);
@@ -304,7 +308,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const ARCH: Who = { i: 1, o: ARCHAEOLOGIST, okey: "arch" };
   const OVER: Who = { i: 2, o: OVERSEER, okey: "over" };
   const SINEAS: Who = { i: 3, o: HOLLYWOOD, okey: "holly" };
-  const W = (i: number): Who => ({ i: 10 + i, o: worker(i), okey: `w${i % 4}` });
+  const W = (i: number): Who => ({ i: 10 + i, o: worker(i), okey: `w${i % 60}` });
   if (id === 1) { // HOOK (0-4,77 dtk): S1a lifter ECU (angkat balok, berkeringat) -> S1b regu 6 haul (low-angle wide)
     if (t < 2.0) { // S1a f0-60: lifter side-PUSH di block yard, pose 0->1 (angkat 1,2 dtk), fxBlock naik
       // HANYA lifter (pekerja kedua DIBATALKAN — di (168,93) dia 1,58 m dari kamera ECU dan menutupi frame, still f30 v2)
@@ -315,8 +319,18 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       pushSide(cam, t, out, 0, 176, 94.5, 1, 0, pose, t >= 1.6 ? "grin" : "nervous");
       out.fx.push({ key: "block-lift", cw: 300, ch: 200, draw: fxBlock, x: 176.6, y: D0 + 0.3 + pose * 0.7, z: 94.5, w: 0.45, h: 0.3 });
     } else { // S1b f60-143: regu 6 haul + overseer (sled merayap ~4 m sepanjang shot)
-      const z0 = 60 + t * 0.55;
+      // §8e (D): regu PINDAH ke UTARA kereta — dulu z0=60+t*0,55 (regu 61,8-64,4 MENYTRADLE kereta 63,2-64,8
+      // = "berdiri di sekitar kotak/panggung", f100 §8d); kini z0=66,5+t*0,55 (f100: 68,33/69,63/70,93 —
+      // regu di DEPAN kereta, menarik ke +z). Tali fxRope (2, satu per kolom) dari grip regu paling belakang
+      // (x kolom, ~0,50 m, z0-0,26) ke muka utara kereta (x kolom, 0,55 m, 64,8); tengah + w mengikuti z0
+      // (tali 2,8 m f60 → 3,5 m f100 → 4,3 m f143). Kamera S1b §8e (169,49) bidik (178,5,65) — regu + kereta
+      // + mandor seframe (dihitung proyeksi f100: regu 56-86% x, kereta 40-67% x, mandor 26,6%).
+      const z0 = 66.5 + t * 0.55;
       for (let i = 0; i < 6; i++) haul(cam, t, out, i, i % 2 ? 179.6 : 176.8, z0 + Math.floor(i / 2) * 1.3, i % 3 === 0 ? "nervous" : "stern");
+      for (const xc of [176.8, 179.6]) {
+        const ropeLen = z0 - 65.06; // grip (z0-0,26) -> muka kereta (64,8)
+        out.fx.push({ key: `rope-haul|${xc}`, cw: 400, ch: 80, draw: fxRope, x: xc, y: D0 + 0.53, z: (z0 + 64.54) / 2, w: ropeLen * 0.45, h: 0.32 });
+      }
       stand(cam, t, out, OVER, 181.5, 65, "stern"); // v2 FIX2: dulu (183.2,67) = 22° dari sumbu bidik S1b baru, di luar tepi kanan; kini (181.5,65) masuk frame
     }
   } else if (id === 2) { // TARUHAN (4,77-12,10): S2a sineas HOLLYWOOD (tertawa + menunjuk koper emas) -> S2b gang PUSH
@@ -374,10 +388,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (t >= 19.17 && t < 21.37) pointStand(cam, t, out, ARCH, -2, 50, t >= 19.48 ? "grin" : "shock"); // S4b: ARCH menunjuk utara
     if (t >= 21.37) hammerStand(cam, t, out, 30, 4.2, 58.5, 1.2, "stern"); // S4c: palu CU (blok dunia di 4.2,57.5)
   } else if (id === 5) { // ROTI (22,77-28,37): toko PINDAH ke z=44 — pengulen SIT + pemuat PUSH ke mulut oven
-    // pengulen SIT di SELATAN meja adonan (depan meja, menghadap kamera) — v2 FIX7 (still f800 FIX5 + zoom meja): dulu (-9.0,45.8) di ujung timur meja — dari kamera S5b (-4,39) dia TEPAT di belakang W(7) (-7.3,43.5): sudut 9,7° vs W(7) 10,0° (selisih 0,3°, W(7) 6,8° lebar) = W(7) menutup pengulen SEPENUHNYA (meja + adonan + penggiling terlihat, pengulen TIDAK ADA — padahal di S5a f720 dia terlihat di ujung meja); kini (-9.0,44.5) di depan/selatan meja (2,8° kiri sumbu, pisah 7,2° dari W(7)) — badan utuh terlihat di tengah frame, di samping penggiling; tilt ±6° = goyangan menguleni (dulu ±0,08° — tak terlihat)
-    out.places.push(person(cam, { i: 40, o: BAKER, okey: "bake" }, -9.0, D0, 44.5, { side: false, mirror: false },
-      { mode: "sit", expr: "neutral", blink: lidAt(t, 40), tilt: q(Math.sin(t * Math.PI * 2 * 1.2) * 6, 30), reach: "knead" }, {}, 1)); // §8: reach "knead" — dua lengan depan ke adonan di tepi selatan meja (dulu tangan menggantung di sisi, adonan 1 m di utara)
-    blob(out, -9.0, D0, 44.5);
+    // pengulen SIT di UTARA meja adonan (di belakang meja, menghadap kamera + meja) — §8e (B): dulu (-9.0,44.5)
+    // di SELATAN meja (depan meja) — adonan (-9.15,44.7) tepat di belakang torso = TEROKLUSI badan (f800 §8d:
+    // adonan TAK KELIHATAN, tangan di bawah adonan); kini (-10.0,46.2) segaris bidik melalui adonan (-9.15,45.1)
+    // di tepi selatan meja — meja di antara pengulen dan kamera (foreground ledge, pola S3b), adonan di depan
+    // pengulen, tangan reach knead (sh-0.70*HH, 0,87-0,94 m) mendarat DI ATAS adonan (dihitung proyeksi).
+    // expr smile (bukan neutral): mata neutral = lid/lid (selalu terpejam di f800 §8d); smile = dot/dot terbuka.
+    out.places.push(person(cam, { i: 40, o: BAKER, okey: "bake" }, -10.0, D0, 46.2, { side: false, mirror: false },
+      { mode: "sit", expr: "smile", blink: lidAt(t, 40), tilt: q(Math.sin(t * Math.PI * 2 * 1.2) * 6, 30), reach: "knead" }, {}, 1)); // §8: reach "knead" — dua lengan depan ke adonan di tepi selatan meja (dulu tangan menggantung di sisi, adonan 1 m di utara)
+    blob(out, -10.0, D0, 46.2);
     // pemuat side-PUSH ke mulut oven (-11,44), tangan ke mulut oven (rendah-depan)
     pushSide(cam, t, out, 41, -10.5, 43.5, -1, 0, 0.8, "stern", BAKER, "bake", [500, 750]);
     // fxBread: roti dari tangan pemuat -> mulut oven, 26.28-26.8 dtk ("memanggang")

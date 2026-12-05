@@ -15,7 +15,7 @@ export type LightPreset = {
 export const LIGHTS: Record<"day" | "golden" | "night", LightPreset> = {
   day: {
     az: 75, el: 32, // low enough for long contact shadows like the Aisne photo (was 48: noon-flat, near-no shadow)
-    lit: [1.58, 1.5, 1.33], shade: [0.28, 0.22, 0.17], lift: [0.06, 0.04, 0.02], lambert: 0.35, sideK: 0.84, term: 0.2, // §8: shade 0.34 -> 0.28, lift 0.08 -> 0.06 — sisi teduh dinding/tanah lebih dalam (lum_std 44 -> target 55, P5-P95 136 -> 180); karakter tak kena (CHAR terpisah)
+    lit: [1.58, 1.5, 1.33], shade: [0.24, 0.19, 0.14], lift: [0.05, 0.035, 0.018], lambert: 0.35, sideK: 0.84, term: 0.2, // §8: shade 0.34 -> 0.28, lift 0.08 -> 0.06 — sisi teduh dinding/tanah lebih dalam (lum_std 44 -> target 55, P5-P95 136 -> 180); karakter tak kena (CHAR terpisah). §8e: shade 0.28 -> 0.24, lift 0.06 -> 0.05 — dorong lagi (jreng §8d lum_std 48.6 / P5-P95 146, target 55 / 160); dinding/tanah makin dalam, muka terang tetap
     charTint: [1.0, 0.94, 0.92], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.90, 0.96],
     blob: [0.62, 0.58, 0.58], actorShadow: false,
     top: "#3e7fd2", hor: "#b8d0ec", skyCurve: [0.0, 0.5, 0.6], fog: "#e3d3ae", fogNear: 60, fogFar: 550, sunDisc: "#000000",
@@ -24,7 +24,7 @@ export const LIGHTS: Record<"day" | "golden" | "night", LightPreset> = {
   },
   golden: {
     az: 6, el: 7,
-    lit: [1.5, 0.68, 0.24], shade: [0.22, 0.16, 0.12], lift: [0.09, 0.05, 0.02], lambert: 0.35, sideK: 0.82, term: 0.07, // v2 FIX (Hukum 2 sisi teduh hangat, restudy §8): dulu shade [0.15,0.15,0.3] + lift [0.04,0.06,0.17] = biru-dominan — muka batu yang teduh jadi abu-biru dingin di still f30/f100; kini hangat (merah-dominan)
+    lit: [1.5, 0.68, 0.24], shade: [0.18, 0.13, 0.10], lift: [0.09, 0.05, 0.02], lambert: 0.35, sideK: 0.82, term: 0.07, // v2 FIX (Hukum 2 sisi teduh hangat, restudy §8): dulu shade [0.15,0.15,0.3] + lift [0.04,0.06,0.17] = biru-dominan — muka batu yang teduh jadi abu-biru dingin di still f30/f100; kini hangat (merah-dominan). §8e: shade 0.22 -> 0.18 (S1b golden: langit halus 45% frame f100 — kontras tanah/batu lebih dalam, P5-P95 naik)
     charTint: [1.0, 0.78, 0.56], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.80, 0.95],
     blob: [0.75, 0.74, 0.9], actorShadow: true,
     top: "#6a4f8c", hor: "#ffd08a", skyCurve: [0.05, 0.6, 1.0], fog: "#efb489", fogNear: 50, fogFar: 380, sunDisc: "#ffcf9e",
