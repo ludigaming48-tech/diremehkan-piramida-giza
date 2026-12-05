@@ -547,7 +547,10 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [sh(1), [tcx + 1.0 * T.a + 4 * u, sh(1)[1] + 0.25 * HH], [tcx + 0.55 * T.a, sh(1)[1] + 0.15 * HH]], front: true });
       arms.push({ pts: [sh(-1), [tcx - (1.1 * T.a + 6 * u), sh(-1)[1] + 0.4 * HH], [tcx - (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
     } else if (reach === "knead") {
-      for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.0 * T.a + 4 * u), sh(side)[1] + 0.25 * HH], [tcx + side * (0.55 * T.a), sh(side)[1] + 0.15 * HH]], front: true });
+      // §8c (still f800 §8b): tangan dulu di sh+0.15*HH (~0,76 m, setinggi pangkuan) — adonan di meja 0,95 m,
+      // tangan muncul DI BAWAH adonan di layar; kini tangan naik ke sh-0.05*HH (~0,9 m, setinggi meja) + lebih
+      // keluar (0.75*T.a) — tangan menyentuh adonan. Siku tetap di bawah (lengan menekuk naik ke meja).
+      for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.0 * T.a + 4 * u), sh(side)[1] + 0.25 * HH], [tcx + side * (0.75 * T.a), sh(side)[1] - 0.05 * HH]], front: true });
     } else for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   }
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
