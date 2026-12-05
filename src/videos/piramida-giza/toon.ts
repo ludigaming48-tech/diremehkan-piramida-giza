@@ -67,6 +67,8 @@ export const WORKER: Outfit = { jacket: "#c99067", pants: "#f2ead8", boots: "#8a
 export const OVERSEER: Outfit = { jacket: "#f2ead8", pants: "#f2ead8", boots: "#8a6a4a", hat: "hair", hair: "#1a1512", sash: "#c8a028", buttons: "#c8a028", skin: "#c99067" };
 export const ARCHAEOLOGIST: Outfit = { jacket: "#b59a6a", pants: "#6a5a44", boots: "#4a3426", hat: "cap", cap: "#e8ddc0", glasses: true, skin: "#f5c9a0" };
 export const BAKER: Outfit = { jacket: "#e8ddc0", pants: "#f2ead8", boots: "#8a6a4a", hat: "cap", cap: "#f2ead8", skin: "#c99067" };
+/** v2 — sineas Hollywood (S2a/S10a): jas gelap + topi + kumis, beda total dari pekerja Mesir (dada telanjang/kain putih). */
+export const HOLLYWOOD: Outfit = { jacket: "#2e2a36", pants: "#2e2a36", boots: "#1d1b22", hat: "cap", cap: "#4a4653", moustache: "#1a1512", buttons: "#e8c45a", skin: "#f5c9a0" };
 export const worker = (v = 0, extra: Partial<Outfit> = {}): Outfit => {
   const o: Outfit = { ...WORKER, skin: SKINS[2 + (v % 2)] };
   if (v % 4 === 1) o.moustache = "#1a1512";
@@ -459,6 +461,9 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
 export type FrontOpts = {
   phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
+  /** §8: lengan depan (foreshortened) untuk aksi duduk — "write" = tangan kanan ke pena/gulungan (S3b),
+   *  "knead" = dua tangan ke adonan (S5b). Tanpa ini tangan menggantung di sisi badan, pena/adonan melayang. */
+  reach?: "write" | "knead";
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
 };
@@ -469,7 +474,7 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 };
 
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
-  const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
+  const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave, reach,
     light = DEF_LIGHT, facing = 0, seed = 1 } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
@@ -534,7 +539,17 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const rifle = !!o.rifle && (mode === "march" || mode === "stand" || mode === "stroll");
   type Arm = { pts: [P2, P2, P2]; front: boolean };
   const arms: Arm[] = [];
-  if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+  if (mode === "sit") {
+    // §8 reach: lengan depan foreshortened (front:true — digambar DI ATAS torso, tangan masuk ke tengah +
+    // turun ke meja) supaya tangan + prop bertemu DI LAYAR dari kamera shot itu. Pola = cabang "icecream"
+    // (tangan masuk 0.5*T.a). Tanpa ini tangan menggantung di sisi badan, pena/adonan melayang terpisah.
+    if (reach === "write") {
+      arms.push({ pts: [sh(1), [tcx + 1.0 * T.a + 4 * u, sh(1)[1] + 0.25 * HH], [tcx + 0.55 * T.a, sh(1)[1] + 0.15 * HH]], front: true });
+      arms.push({ pts: [sh(-1), [tcx - (1.1 * T.a + 6 * u), sh(-1)[1] + 0.4 * HH], [tcx - (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+    } else if (reach === "knead") {
+      for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.0 * T.a + 4 * u), sh(side)[1] + 0.25 * HH], [tcx + side * (0.55 * T.a), sh(side)[1] + 0.15 * HH]], front: true });
+    } else for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+  }
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
   else {
     arms.push({ pts: prop === "shako" ? hang(-1, 0) : hang(-1, -sw), front: false });
@@ -1010,9 +1025,41 @@ export const fxBeer = (p: Pen) => {
   p.ell(150, 180, 40, 28, "#e8c98a", 0);
 };
 /** limestone block on a 300 x 200 canvas: pale stone, chisel seams, lit top */
-export const fxBlock = (p: Pen) => {
-  p.poly([[30, 60], [270, 60], [270, 170], [30, 170]], "#d8c49a", 9);
-  p.stroke([[30, 115], [270, 115]], 5, "#b8a276");
-  p.stroke([[150, 60], [150, 115]], 5, "#b8a276");
-  p.ell(90, 88, 26, 12, "#efe0bd", 0);
+export const fxBlock = (p: Pen) => { // v2 FIX (still f30): dulu alas #d8c49a + 1 garis mortar = terbaca papan krem polos; kini kursus batu 2 lapis + pita bayangan bawah + bintik pahat agar terbaca BLOK BATU
+  p.poly([[30, 60], [270, 60], [270, 170], [30, 170]], "#c9ab7c", 9);
+  p.poly([[30, 148], [270, 148], [270, 170], [30, 170]], "#a8875c", 0);
+  p.stroke([[30, 112], [270, 112]], 5, "#a08e76");
+  p.stroke([[150, 60], [150, 112]], 5, "#a08e76");
+  p.stroke([[90, 112], [90, 148]], 5, "#a08e76");
+  p.stroke([[210, 112], [210, 148]], 5, "#a08e76");
+  p.ell(90, 86, 26, 12, "#e2d2ac", 0);
+  for (const [x, y, r] of [[60, 130, 4], [120, 92, 3], [180, 132, 4], [240, 90, 3], [200, 160, 3]] as const) p.ell(x, y, r, r * 0.7, "#b39a6e", 0);
+};
+/** v2 — beef bone on a 300 x 300 canvas: diagonal ivory shaft, two knobs each end (S7b tumpukan + tulang diangkat) */
+export const fxBone = (p: Pen) => {
+  p.line([[95, 205], [205, 95]], "#efe6cc", 26);
+  p.ell(88, 212, 26, 22, "#efe6cc", 9);
+  p.ell(110, 190, 24, 20, "#efe6cc", 9);
+  p.ell(196, 88, 26, 22, "#efe6cc", 9);
+  p.ell(214, 110, 24, 20, "#efe6cc", 9);
+};
+/** v2 — pyramid of bread on a 300 x 300 canvas: 3+2+1 stacked loaves, gag "roti berbentuk piramida kecil" (S8a/S8a2) */
+export const fxBreadPyramid = (p: Pen) => {
+  for (const [x, y] of [[90, 232], [150, 232], [210, 232], [120, 182], [180, 182]] as const) {
+    p.ell(x, y, 42, 28, "#d9a45a", 8);
+    p.stroke([[x - 18, y - 6], [x + 18, y + 6]], 5, "#8a5a34");
+  }
+  p.ell(150, 132, 42, 28, "#d9a45a", 8);
+  p.stroke([[132, 126], [168, 138]], 5, "#8a5a34");
+  p.ell(150, 102, 20, 10, "#f2cf8f", 0);
+};
+/** v2 — feather quill on a 300 x 300 canvas: white plume, barb strokes, inked tip (S3b Herodotus menulis) */
+export const fxQuill = (p: Pen) => {
+  p.poly([[150, 40], [190, 120], [170, 210], [150, 258], [130, 210], [110, 120]], "#f7f3e8", 9);
+  p.stroke([[150, 50], [150, 248]], 5, "#c9c2ae");
+  for (const y of [90, 120, 150, 180]) {
+    p.stroke([[150, y], [178, y - 18]], 4, "#c9c2ae");
+    p.stroke([[150, y], [122, y - 18]], 4, "#c9c2ae");
+  }
+  p.poly([[138, 232], [162, 232], [156, 286], [144, 286]], "#2b2b26", 7);
 };

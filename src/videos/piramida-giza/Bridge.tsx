@@ -55,7 +55,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   const on = useMemo(toggles, []);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
-    lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
+    lens: new LensBlur({ maxCoC: 12, nearScale: 1.2 }), // v2 §8 (blur L 07:26): dulu maxCoC 24 — batas blur terburuk bila fokus meleset; 12 px cukup untuk latar lembut referensi, subjek di fokus tetap tajam
     bloom: makeBloom(),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
     grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
@@ -125,7 +125,7 @@ export const BridgeShort: React.FC = () => {
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
       {w && (
         <div style={{
-          position: "absolute", left: 0, width: "100%", bottom: year ? 560 : 300, textAlign: "center",
+          position: "absolute", left: 0, width: "100%", bottom: year ? 1150 : 300, textAlign: "center", // v2 FIX (still f400): dulu bottom 560 — kartu HERODOTUS (f392-407) menimpa wajah ARCH di ECU S3b; kini bottom 1150 (sepertiga atas, di atas meja) agar wajah bebas
           fontFamily: "'Arial Black', Arial, sans-serif", fontSize: year ? 110 : 64, fontWeight: 900,
           letterSpacing: 2, color: "#ffffff",
           textShadow: "-3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000, 3px 3px 0 #000, 0 -3px 0 #000, 0 3px 0 #000, -3px 0 0 #000, 3px 0 0 #000",

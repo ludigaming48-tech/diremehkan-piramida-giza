@@ -8,7 +8,7 @@ import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
 import path from "node:path";
 const [prefix, frames, scale = "0.5"] = process.argv.slice(2);
-const browserExecutable = "/home/hatch/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome";
+const browserExecutable = "/home/hatch/.cache/ms-playwright/chromium_headless_shell-1148/chrome-linux/headless_shell"; // v2: chromium-1255 tidak ada di VM ini; headless_shell-1148 yang ada (symlink node_modules -> potato-actions, remotion 4.0.545/three 0.160.0)
 // Remotion 4: chromiumOptions has no `args` field (silently ignored) — extra flags go via `flags`.
 // Chrome 159 needs --enable-unsafe-swiftshader for software WebGL (verified directly 23 Nov).
 const chromiumOptions = { gl: "angle", flags: { "enable-unsafe-swiftshader": true, "ignore-gpu-blocklist": true } };

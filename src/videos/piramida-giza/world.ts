@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { staticFile } from "remotion";
 import { Batch, boxGeo, V, lam, kitClone, Kit, Ray } from "./build";
-import { ctex, sandHD, stoneHD, cloudHD, beam } from "./paint";
+import { ctex, sandHD, stoneHD, cloudHD, beam, roofHD } from "./paint";
 import { Pen } from "./toon";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
@@ -148,10 +148,10 @@ export class World {
     // ---- ground: desert sand everywhere + packed-earth city street ----
     const b = new Batch();
     M.sand = lam("sandHD", () => ({ map: sandHD() }));
-    M.street = lam("streetHD", () => ({ map: stoneHD("streetHD", ["#cbb184", "#bfa87a", "#d6c096", "#b89a6c"], "#a8875c") }));
-    M.mud = lam("mudHD", () => ({ map: stoneHD("mudHD", ["#cbb184", "#c2a878", "#d6c096", "#b89a6c"], "#a8875c") }));
-    M.roof = lam("roofMud", () => ({ color: "#9a7a52" }));
-    M.stone = lam("pyrStone", () => ({ map: stoneHD("pyrStone", ["#d8c49a", "#cdb488", "#e2d2ac", "#c4ab7e"], "#a8875c") }));
+    M.street = lam("streetHD", () => ({ map: stoneHD("streetHD", ["#cbb184", "#bfa87a", "#d6c096", "#b89a6c"], "#6b4f33") })); // §8: mortar #7d6242 -> #6b4f33 (lebih gelap — langkah luminance di sambungan tembus Sobel T=120)
+    M.mud = lam("mudHD", () => ({ map: stoneHD("mudHD", ["#cbb184", "#c2a878", "#d6c096", "#b89a6c"], "#6b4f33") })); // §8: mortar #7d6242 -> #6b4f33 (sama — dinding bata lumpur harus terbaca kursusnya)
+    M.roof = lam("roofMud", () => ({ map: roofHD("#9a7a52") })); // v2 §8: dulu flat color #9a7a52 (atap kota = bidang datar di wides) — kini roofHD (kursus genteng + bayangan, sudah ada di paint.ts)
+    M.stone = lam("pyrStone", () => ({ map: stoneHD("pyrStone", ["#d8c49a", "#cdb488", "#e2d2ac", "#c4ab7e"], "#6b4f33") })); // §8: mortar #7d6242 -> #6b4f33 (sambungan batu piramida tak terbaca, bidang datar raksasa)
     M.wood = lam("wood", () => ({ map: beam() }));
     M.door = lam("door", () => ({ color: "#4a3426" }));
     M.trench = lam("trench", () => ({ color: "#6b4a2f" }));
@@ -230,8 +230,11 @@ export class World {
     }
     // site scrub + sentinels (desert trees stay in every shot; nothing is "looted" here)
     const dj = (n: number) => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); };
+    // §8: 6 cone lollipop -> campuran oak/detailed/fat/default (siluet kanopi beda-beda, hijau gelap = piksel
+    // gelap + tepi; cone identik = "pohon lollipop" di f100/f1350)
+    const SCRUB_TREES = ["tree_oak", "tree_detailed", "tree_fat", "tree_default", "tree_oak", "tree_detailed"] as const;
     for (let k = 0; k < 6; k++) {
-      const o = kitClone(kit, "tree_cone", 5 + dj(k + 40) * 2.5);
+      const o = kitClone(kit, SCRUB_TREES[k], 5 + dj(k + 40) * 2.5);
       if (!o) continue;
       o.position.set(214 + dj(k + 9) * 2, D0, 50 + k * 8); o.rotation.y = dj(k + 21) * 6; R.add(o);
     }
@@ -305,32 +308,35 @@ export class World {
       const cap = new THREE.ConeGeometry(2.5, 1.8, 14);
       cb.add(cap, M.roof, new THREE.Matrix4().makeTranslation(sx, D0 + 6.9, sz));
     }
+    // §8: gerbang utara di ujung jalan (0,152) — penanda vanishing point S7a/S4a; memecah pita dune datar
+    // di horizon (f1180: 20% atas = dune polos) + spanduk merah = keluarga hue baru di frame tulang/kota
+    cb.add(boxGeo(V(-5.2, D0, 151.2), V(-3.7, D0 + 6.5, 152.8), 2), M.mud);
+    cb.add(boxGeo(V(3.7, D0, 151.2), V(5.2, D0 + 6.5, 152.8), 2), M.mud);
+    cb.add(boxGeo(V(-5.2, D0 + 5.6, 151.2), V(5.2, D0 + 6.4, 152.8), 2), M.mud);
+    // batu-batu di kaki dune, tepi jalan utara (bayangan keras = piksel gelap di horizon)
+    for (const [bx, bz, bs] of [[-8, 158, 1.1], [7, 160, 0.9], [-12, 162, 1.3]] as const)
+      cb.add(boxGeo(V(bx - bs / 2, D0, bz - bs / 2), V(bx + bs / 2, D0 + bs * 0.7, bz + bs / 2), 2), M.stone);
     cb.build(R);
-    // bakery sign: "ROTI" board on posts at the bakery front (faces the street cameras)
-    const rotiTex = ctex("rotiSign", 700, 300, (g) => {
-      g.fillStyle = "#8a5a3a"; g.fillRect(0, 0, 700, 300);
-      g.fillStyle = "#f6ecd2"; g.fillRect(14, 14, 672, 272);
-      g.fillStyle = "#2e2a36"; g.font = "bold 130px serif"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText("ROTI", 350, 158);
-    });
-    const rotiBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.73),
-      new THREE.MeshBasicMaterial({ map: rotiTex, color: 0xe6e6e6 }));
-    rotiBoard.layers.set(NOINK);
-    rotiBoard.position.set(BAKERY[0] + 5.1, D0 + 2.1, BAKERY[2]); rotiBoard.rotation.y = Math.PI / 2;
-    const rotiBack = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.79, 1.76), M.wood);
-    rotiBack.position.set(BAKERY[0] + 5.14, D0 + 2.1, BAKERY[2]);
-    for (const s of [-1, 1]) {
-      const pp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.2, 0.12), M.wood);
-      pp.position.set(BAKERY[0] + 5.1, D0 + 1.1, BAKERY[2] + s * 0.52); R.add(pp);
+    // spanduk merah di muka selatan gerbang + 2 palem mengapit (siluet gelap di horizon)
+    {
+      const bn = kitClone(kit, "banner-red", 3.6);
+      if (bn) { bn.position.set(0, D0, 150.9); bn.rotation.y = Math.PI; R.add(bn); }
+      for (const [px, pz] of [[-10, 156], [10, 156]] as const) {
+        const pl = kitClone(kit, "tree_default", 9);
+        if (!pl) continue;
+        pl.position.set(px, D0, pz); R.add(pl);
+      }
     }
-    R.add(rotiBoard, rotiBack);
+    // v2: papan ROTI v1 DIHAPUS (still f720/f800) — rotiBack kayu (0,06 tebal, LEBIH BESAR dari plane) diletakkan di TIMUR
+    // plane (x -10,86 vs -10,9) sehingga MENUTUPI muka "ROTI" dari kamera jalan: yang terlihat papan cokelat kosong
+    // + tiangnya menutupi huruf "I" papan v2 "ROTI + BIR SETIAP HARI". Papan v2 signRotiBir (di bawah) menggantikannya.
     // market dressing on the city street: stalls, cart, banners, lanterns, acacia trees
     for (const [nm, x, z, h, yaw] of [
       ["stall-red", -9, 56, 3.2, 1.57], ["stall-green", -9, 64, 3.2, 1.57], ["stall-bench", -8.6, 60, 1.0, 1.57],
       ["stall-green", 9, 58, 3.2, -1.57], ["stall-red", 9, 66, 3.2, -1.57],
       ["cart", -8, 74, 2.2, 1.2], ["cart", 8, 82, 2.2, 2.4],
       ["tree_default", -18, 52, 8, 0], ["tree_oak", 18, 56, 9, 1], ["tree_default", -18, 96, 8.5, 2], ["tree_oak", 18, 100, 8, 3],
-      ["tree_cone", -16, 44, 6, 0], ["tree_cone", 16, 44, 6, 1],
+      ["tree_oak", -16, 36, 7, 0], ["tree_default", 16, 44, 7, 1], // §8: cone lollipop -> oak/default (v2: cone (-16,44) PINDAH ke (-16,36) — di lokasi lama toko roti kini berdiri (BAKERY z=44))
     ] as const) {
       const o = kitClone(kit, nm as string, h as number);
       if (!o) continue;
@@ -352,6 +358,159 @@ export class World {
       if (!o) continue;
       o.position.set(x, D0, z); o.visible = false; this.sprouts.push(o); R.add(o);
     }
+    // ---- v2 DENSITAS (DESIGN-V2.md §2; L 05:32 tekstur per objek) ----
+    // Papan bertulis (pola ROTI sign): teks = tepi padat + konten diegetik. Kain kotak-kotak + papan
+    // hieroglif + karung/pot + meja + koper emas = tiap frame punya prop detail bertekstur.
+    const signTex = (key: string, lines: string[], fontPx: number) => ctex(key, 700, 300, (g) => {
+      g.fillStyle = "#8a5a3a"; g.fillRect(0, 0, 700, 300);
+      g.fillStyle = "#f6ecd2"; g.fillRect(14, 14, 672, 272);
+      g.fillStyle = "#2e2a36"; g.font = `bold ${fontPx}px serif`; g.textAlign = "center"; g.textBaseline = "middle";
+      lines.forEach((ln, i) => g.fillText(ln, 350, 158 + (i - (lines.length - 1) / 2) * (fontPx + 10)));
+    });
+    const board = (key: string, lines: string[], fontPx: number, x: number, y: number, z: number, w: number, h: number, rotY: number, posts = true) => {
+      const tex = signTex(key, lines, fontPx);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, color: 0xe6e6e6 }));
+      m.layers.set(NOINK); m.position.set(x, y, z); m.rotation.y = rotY; R.add(m);
+      const nx = Math.sin(rotY), nz = Math.cos(rotY), lx = Math.cos(rotY), lz = -Math.sin(rotY);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, h + 0.06, 0.06), M.wood);
+      back.position.set(x - nx * 0.05, y, z - nz * 0.05); back.rotation.y = rotY; R.add(back);
+      const postH = y - h / 2 - D0;
+      if (posts && postH > 0.2) for (const s of [-1, 1]) {
+        const pp = new THREE.Mesh(new THREE.BoxGeometry(0.12, postH, 0.12), M.wood);
+        pp.position.set(x + lx * s * (w / 2 - 0.15), D0 + postH / 2, z + lz * s * (w / 2 - 0.15)); R.add(pp);
+      }
+    };
+    // stakes diegetik: "20.000 PEKERJA" di tepi utara site (menghadap tenggara, ke kamera S8b + pekerja);
+    // "100.000+ TULANG" di ujung utara jalan (menghadap selatan, ke kamera S7); "ROTI + BIR" di fasad toko.
+    board("sign20000", ["20.000 PEKERJA"], 85, 162, D0 + 2.0, 47.5, 3.4, 1.5, Math.PI / 4);
+    board("signTulang", ["100.000+ TULANG"], 70, 0, D0 + 1.8, 118, 3.0, 1.2, Math.PI); // v2 FIX (still f1180): dulu rotY 0 = muka ke +z (utara, MEMBELAKANGI kamera S7 di selatan) — yang terlihat punggung kayu kosong; kini rotY PI = muka ke selatan, ke kamera S7
+    board("signRotiBir", ["ROTI + BIR", "SETIAP HARI"], 75, -10.9, D0 + 2.6, 45.5, 2.2, 1.0, Math.PI / 2);
+    // papan kios bertulis (menempel di depan kios, tanpa tiang)
+    board("signGandum", ["GANDUM"], 130, -8.3, D0 + 2.0, 64, 0.9, 0.4, Math.PI / 2, false);
+    board("signBir", ["BIR"], 130, 8.3, D0 + 2.0, 58, 0.9, 0.4, -Math.PI / 2, false);
+    board("signDaging", ["DAGING"], 130, 8.3, D0 + 2.0, 66, 0.9, 0.4, -Math.PI / 2, false);
+    // nisan berukir: papan hieroglif di muka selatan stela utama (69.2,-75), dekat meja sesaji
+    const glyphTex = ctex("glyphV2", 256, 512, (g) => {
+      g.fillStyle = "#e2d5bc"; g.fillRect(0, 0, 256, 512);
+      g.fillStyle = "#5a4632";
+      for (let row = 0; row < 6; row++) for (let col = 0; col < 3; col++) {
+        const x = 20 + col * 75, y = 20 + row * 80, k = (row * 3 + col) % 4;
+        if (k === 0) g.fillRect(x, y, 36, 50);
+        else if (k === 1) { g.beginPath(); g.arc(x + 18, y + 25, 18, 0, Math.PI * 2); g.fill(); }
+        else if (k === 2) { g.fillRect(x + 14, y, 8, 50); g.fillRect(x, y + 20, 36, 8); }
+        else { g.beginPath(); g.arc(x + 18, y + 12, 12, 0, Math.PI * 2); g.fill(); g.fillRect(x + 14, y + 24, 8, 26); }
+      }
+    });
+    const glyph = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.5), lam("glyphV2", () => ({ map: glyphTex })));
+    glyph.layers.set(NOINK); glyph.position.set(69.2, D0 + 0.9, -74.84); R.add(glyph);
+    // taplak meja kotak-kotak (merah-putih) di meja makan S8 — tepi padat di frame reveal
+    const clothTex = ctex("clothCheckV2", 512, 256, (g) => {
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) {
+        g.fillStyle = (i + j) % 2 ? "#b03a2e" : "#f6ecd2"; g.fillRect(i * 64, j * 64, 64, 64);
+      }
+    });
+    const cloth = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.3), lam("clothV2", () => ({ map: clothTex })));
+    cloth.layers.set(NOINK); cloth.rotation.x = -Math.PI / 2; cloth.position.set(170, D0 + 0.87, 62); R.add(cloth);
+    // §8: api oven — dulu 1 bidang oranye DATAR (0.6x0.8, #ff7a1a) = persegi terang tanpa detail (f720).
+    // Kini 3 lidah api berlapis (merah/oranye/kuning/putih, siluet keras = tepi Sobel) + bara + jelaga di dinding.
+    const flameTex = () => ctex("flameV2", 128, 160, (g) => {
+      const tongue = (cx: number, w: number, h: number, col: string) => {
+        g.fillStyle = col; g.beginPath();
+        g.moveTo(cx - w / 2, 160);
+        g.bezierCurveTo(cx - w * 0.7, 160 - h * 0.5, cx - w * 0.25, 160 - h * 0.85, cx, 160 - h);
+        g.bezierCurveTo(cx + w * 0.25, 160 - h * 0.85, cx + w * 0.7, 160 - h * 0.5, cx + w / 2, 160);
+        g.closePath(); g.fill();
+      };
+      tongue(64, 110, 130, "#d9381e"); tongue(64, 78, 105, "#ff7a1a");
+      tongue(64, 44, 72, "#ffd23e"); tongue(64, 20, 42, "#fff6c8");
+    });
+    const flame = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.0),
+      new THREE.MeshBasicMaterial({ map: flameTex(), transparent: true }));
+    flame.layers.set(NOINK); flame.position.set(-10.82, D0 + 0.75, 44); flame.rotation.y = Math.PI / 2; R.add(flame);
+    // bara di dasar mulut oven (titik terang di depan bukaan gelap)
+    for (const [ex, ey, ez, ec] of [[-10.86, D0 + 0.28, 43.7, 0xff5a00], [-10.86, D0 + 0.26, 43.95, 0xffb347],
+      [-10.86, D0 + 0.3, 44.2, 0xff5a00], [-10.86, D0 + 0.25, 44.35, 0xffb347]] as const) {
+      const em = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: ec }));
+      em.layers.set(NOINK); em.position.set(ex, ey, ez); R.add(em);
+    }
+    // jelaga di dinding di atas mulut oven (noda gelap = piksel gelap + kontras dgn dinding terang)
+    const sootTex = () => ctex("sootV2", 256, 256, (g) => {
+      const gr = g.createRadialGradient(128, 200, 10, 128, 200, 130);
+      gr.addColorStop(0, "rgba(20,12,8,0.85)"); gr.addColorStop(0.6, "rgba(20,12,8,0.45)"); gr.addColorStop(1, "rgba(20,12,8,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    });
+    const soot = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.4),
+      new THREE.MeshBasicMaterial({ map: sootTex(), transparent: true, depthWrite: false }));
+    soot.layers.set(NOINK); soot.position.set(-10.88, D0 + 2.3, 44); soot.rotation.y = Math.PI / 2; R.add(soot);
+    // adonan + penggiling di meja adonan; gulungan + tempat tinta di meja gulungan
+    const dough = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8), lam("doughV2", () => ({ color: "#e8d5a8" })));
+    dough.scale.y = 0.45; dough.position.set(-9.6, D0 + 0.95, 45.15); R.add(dough); // §8: dulu (-10.3,45.5) = tengah meja, 1 m di utara pengulen — tangan tak sampai; kini tepi selatan meja, di depan pengulen (-9.0,44.5), segaris dgn lengan reach "knead"
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 8), M.wood);
+    pin.rotation.z = Math.PI / 2; pin.position.set(-9.2, D0 + 0.95, 45.25); R.add(pin);
+    const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.9, 10), lam("papyrusV2", () => ({ color: "#f2e8c8" })));
+    scroll.rotation.z = Math.PI / 2; scroll.position.set(67.8, D0 + 0.92, -76.6); R.add(scroll); // §8: dulu -73.5 = di UTARA Herodotus (di belakang punggungnya — tak bisa ditulis); kini -76.6 = di atas meja selatan, di depan dadanya
+    const ink = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.12, 8), M.door);
+    ink.position.set(68.2, D0 + 0.92, -76.4); R.add(ink);
+    // koper emas (taruhan S2 + tertinggal S10) di (183,75)
+    const gold = lam("goldV2", () => ({ color: "#d9a441" }));
+    const sc = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.25), gold);
+    sc.position.set(183, D0 + 0.22, 75); sc.rotation.y = 0.4; R.add(sc);
+    const scLid = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.06, 0.27), lam("goldDarkV2", () => ({ color: "#b8862e" })));
+    scLid.position.set(183, D0 + 0.47, 75); scLid.rotation.y = 0.4; R.add(scLid);
+    const scHandle = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.05), M.door);
+    scHandle.position.set(183, D0 + 0.53, 75); scHandle.rotation.y = 0.4; R.add(scHandle);
+    // --- batch: meja + rak + mulut oven + karung + pot + sled kedua + blok + kerangka-A ---
+    const v2b = new Batch();
+    // mulut oven (bukaan gelap di fasad timur toko, x=-11) + lengkung batu di atasnya
+    v2b.add(boxGeo(V(-11.2, D0 + 0.2, 43.5), V(-10.9, D0 + 1.4, 44.5), 2), M.door);
+    v2b.add(boxGeo(V(-11.25, D0 + 1.4, 43.4), V(-10.85, D0 + 1.6, 44.6), 2), M.stone);
+    // meja adonan (-10,45.5) + kaki
+    v2b.add(boxGeo(V(-10.8, D0 + 0.8, 45.0), V(-9.2, D0 + 0.9, 46.0), 2), M.wood);
+    for (const [lx, lz] of [[-10.7, 45.1], [-9.3, 45.1], [-10.7, 45.9], [-9.3, 45.9]] as const)
+      v2b.add(boxGeo(V(lx, D0, lz), V(lx + 0.1, D0 + 0.8, lz + 0.1), 2), M.wood);
+    // rak roti di fasad (x -11..-10.4, z 47..48) + roti di rak bawah
+    v2b.add(boxGeo(V(-10.9, D0, 47.1), V(-10.8, D0 + 1.6, 47.2), 2), M.wood);
+    v2b.add(boxGeo(V(-10.9, D0, 47.9), V(-10.8, D0 + 1.6, 48.0), 2), M.wood);
+    v2b.add(boxGeo(V(-11.0, D0 + 0.7, 47.0), V(-10.4, D0 + 0.75, 48.0), 2), M.wood);
+    v2b.add(boxGeo(V(-11.0, D0 + 1.3, 47.0), V(-10.4, D0 + 1.35, 48.0), 2), M.wood);
+    for (const lz of [47.25, 47.5, 47.75] as const)
+      v2b.add(boxGeo(V(-10.75, D0 + 0.75, lz), V(-10.45, D0 + 0.95, lz + 0.2), 2), gold);
+    // meja makan (170,62) + kaki + 2 bangku
+    v2b.add(boxGeo(V(168.9, D0 + 0.75, 61.4), V(171.1, D0 + 0.85, 62.6), 2), M.wood);
+    for (const [lx, lz] of [[169.1, 61.6], [170.9, 61.6], [169.1, 62.4], [170.9, 62.4]] as const)
+      v2b.add(boxGeo(V(lx, D0, lz), V(lx + 0.12, D0 + 0.75, lz + 0.12), 2), M.wood);
+    v2b.add(boxGeo(V(168.9, D0 + 0.4, 60.9), V(171.1, D0 + 0.5, 61.2), 2), M.wood);
+    v2b.add(boxGeo(V(168.9, D0 + 0.4, 62.8), V(171.1, D0 + 0.5, 63.1), 2), M.wood);
+    // meja tulang (0,110) + kaki
+    v2b.add(boxGeo(V(-0.9, D0 + 0.8, 109.5), V(0.9, D0 + 0.9, 110.5), 2), M.stone);
+    for (const [lx, lz] of [[-0.8, 109.6], [0.7, 109.6], [-0.8, 110.4], [0.7, 110.4]] as const)
+      v2b.add(boxGeo(V(lx, D0, lz), V(lx + 0.12, D0 + 0.8, lz + 0.12), 2), M.stone);
+    // meja gulungan (67.8,-76.6) + kaki — §8: PINDAH ke SELATAN Herodotus (antara dia dan kamera S3b),
+    // jadi foreground ledge bawah frame; dulu (-73.9..-73.1) = di utara = di belakang punggungnya
+    v2b.add(boxGeo(V(67.2, D0 + 0.75, -77.0), V(68.4, D0 + 0.85, -76.2), 2), M.wood);
+    for (const [lx, lz] of [[67.3, -76.9], [68.2, -76.9], [67.3, -76.3], [68.2, -76.3]] as const)
+      v2b.add(boxGeo(V(lx, D0, lz), V(lx + 0.1, D0 + 0.75, lz + 0.1), 2), M.wood);
+    // karung gandum di jalan + pot tanah di depan rumah
+    const sackM = lam("sackV2", () => ({ color: "#a8744a" }));
+    for (const [x, z] of [[-8, 57], [-8, 63], [8, 59], [8, 65], [-9, 46], [-8, 43]] as const) // v2 FIX (still f800): karung (-9,42) + W(7) di sumbu bidik S5b lama — pindah ke (-8,43) agar tak jadi kubus cokelat raksasa di foreground tengah
+      v2b.add(boxGeo(V(x - 0.3, D0, z - 0.3), V(x + 0.3, D0 + 0.5, z + 0.3), 2), sackM);
+    const potM = lam("potV2", () => ({ color: "#b5793a" }));
+    for (const [x, z] of [[-11, 50], [11, 52], [-11, 60], [11, 62]] as const)
+      v2b.add(new THREE.CylinderGeometry(0.32, 0.24, 0.65, 10), potM, new THREE.Matrix4().makeTranslation(x, D0 + 0.32, z));
+    // sled kedua kosong (190,58) + blok tambahan tersebar di block yard
+    v2b.add(boxGeo(V(188.4, D0 + 0.35, 57.2), V(191.6, D0 + 0.65, 58.8), 2), M.wood);
+    for (const dz of [57.35, 58.65]) v2b.add(boxGeo(V(188.4, D0, dz - 0.12), V(191.6, D0 + 0.35, dz + 0.12), 2), M.wood);
+    for (const [x, z] of [[176, 96], [179.5, 94.5], [164, 100.5]] as const)
+      v2b.add(boxGeo(V(x, D0, z), V(x + 2.4, D0 + 1.2, z + 1.8), 2), M.stone);
+    // kerangka-A kayu di samping ramp (145,72) — alat pengungkit balok
+    const af = (cx: number, ang: number) => new THREE.Matrix4().compose(V(cx, D0 + 1.75, 72),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, ang)), V(1, 1, 1));
+    v2b.add(new THREE.BoxGeometry(0.3, 4, 0.3), M.wood, af(144.25, 0.35));
+    v2b.add(new THREE.BoxGeometry(0.3, 4, 0.3), M.wood, af(145.75, -0.35));
+    v2b.add(boxGeo(V(144, D0 + 2.5, 71.85), V(146, D0 + 2.8, 72.15), 2), M.wood);
+    // blok kerja yang dipalu di S4c (4.2,57.5) — di depan pekerja palu, di jalan kota
+    v2b.add(boxGeo(V(3.9, D0, 57.2), V(4.5, D0 + 0.5, 57.8), 2), M.stone);
+    v2b.build(R);
     void sightLines; // sight-line culling lives in buildTown (not used for Giza); kept for the next pass
 
     // ---- tomb field (TOMB): mastabas + stelae + dig trench + spoil heap ----

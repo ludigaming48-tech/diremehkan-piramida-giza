@@ -360,7 +360,7 @@ export const stoneHD = (key = "stoneHD", cols = ["#ddd0bf", "#d3c5b3", "#e5d9c9"
   if (pal) { cols = pal.cols; mortar = pal.mortar; }
   const S = STONE_BIG.has(key) ? 2048 : 1024;
   const t = ctex(key, S, S, (g, r) => {
-    const RH = 128, J = 7;
+    const RH = 128, J = 12; // §8: J 7 -> 12 — sambungan 1,4 cm tak tembus ambang Sobel T=120 di jarak 5-8 m; 12 px = 2,3 cm, tepi gelap terbaca
     g.fillStyle = mortar; g.fillRect(0, 0, S, S);
     for (let row = 0; row < S / RH; row++) {
       const y = row * RH, ws: number[] = [];
@@ -369,16 +369,16 @@ export const stoneHD = (key = "stoneHD", cols = ["#ddd0bf", "#d3c5b3", "#e5d9c9"
       const k = S / sum; // stretch so every course closes exactly on the tile width
       let x = (row % 2) * 140 + U(r, 0, 60);
       for (const w0 of ws) {
-        const w = w0 * k, col = jit(r, pick(r, cols), 0.1, 5, 0.18), dl = U(r, -1, 1);
+        const w = w0 * k, col = jit(r, pick(r, cols), 0.24, 8, 0.2), dl = U(r, -1, 1); // §8: jit dv 0.2 -> 0.24, dh 5 -> 8, ds 0.18 -> 0.2 (variasi hue per bata — colorful, bukan saturasi global)
         const sp = Array.from({ length: 16 }, () => [r(), r(), U(r, 1, 2.2), r() < 0.6 ? 1 : 0]);
         const crack = r() < 0.15 ? Array.from({ length: 4 }, () => [r(), r()]) : null;
         wrapX(S, x % S, w, (xx) => {
           const X = xx + J / 2, Y = y + J / 2, BW = w - J, BH = RH - J;
           rr(g, X, Y, BW, BH, 5); g.fillStyle = col; g.fill();
           g.fillStyle = dl > 0 ? `rgba(255,252,245,${0.07 * dl})` : `rgba(70,55,45,${-0.06 * dl})`; g.fill();
-          g.fillStyle = "rgba(255,252,245,0.22)"; g.fillRect(X + 3, Y, BW - 6, 6);        // top bevel
-          g.fillStyle = "rgba(255,252,245,0.10)"; g.fillRect(X, Y + 4, 4, BH - 8);        // left bevel
-          g.fillStyle = "rgba(70,55,45,0.14)"; g.fillRect(X + 3, Y + BH - 5, BW - 6, 5); // bottom shade
+          g.fillStyle = "rgba(255,252,245,0.45)"; g.fillRect(X + 3, Y, BW - 6, 6);        // top bevel (§8: 0.35 -> 0.45 — tepi atas bata lebih terang, kontras sambungan)
+          g.fillStyle = "rgba(255,252,245,0.15)"; g.fillRect(X, Y + 4, 4, BH - 8);        // left bevel (v2 §8: 0.10 -> 0.15)
+          g.fillStyle = "rgba(70,55,45,0.35)"; g.fillRect(X + 3, Y + BH - 5, BW - 6, 5); // bottom shade (§8: 0.25 -> 0.35 — bayangan bawah bata lebih dalam)
           for (const [u, v, s, dark] of sp) {
             g.fillStyle = dark ? "rgba(95,82,72,0.38)" : "rgba(255,255,255,0.35)";
             g.beginPath(); g.arc(X + 6 + u * (BW - 12), Y + 8 + v * (BH - 16), s, 0, TAU); g.fill();
@@ -565,24 +565,25 @@ export const furrowHD = () => ctex("furrowHD", 1024, 1024, (g, r) => {
   }
 });
 
-/** Giza desert sand, 1024 px = 8 m x 8 m ground tile: warm pale sand (#d9c08a) with low-contrast dune
- *  ripple bands, broad tone drift and grit/pebble speckles. Kept low-contrast on purpose (furrowHD lesson):
- *  under golden light the two-tone shade turns hard stripes blue-violet. */
+/** Giza desert sand, 1024 px = 8 m x 8 m ground tile: warm pale sand (#d9c08a) with dune
+ *  ripple bands, broad tone drift and grit/pebble speckles. v2 §8 (angka beku H1: edge 0,9% — riak
+ *  alpha 0,16 TERLALU HALUS untuk Sobel T=120): ripple alpha 0,16 -> 0,32 + drift 0,18/0,2 -> 0,3/0,32
+ *  + grit 0,32-0,35 -> 0,5. Trough #b29266 HANGAT (bukan biru) -> naikkan alpha aman dari efek biru-ungu shade. */
 export const sandHD = () => ctex("sandHD", 1024, 1024, (g, r) => {
   const S = 1024;
   g.fillStyle = "#d9c08a"; g.fillRect(0, 0, S, S);
-  // dune ripples: soft sine bands along y (~0.5 m apart), warm crest / cool trough, alpha <= 0.12
+  // dune ripples: soft sine bands along y (~0.5 m apart), warm crest / cool trough, alpha <= 0.32 (v2 §8: 0.16 -> 0.32 — riak pasir harus terbaca di Sobel T=120, tekstur per objek L 05:32)
   for (let y = 0; y < S; y += 4) {
     const k = (Math.sin((y / S) * Math.PI * 2 * 16) + 1) / 2;
-    g.fillStyle = k > 0.5 ? `rgba(233,205,150,${0.10 * (k - 0.5) * 2})` : `rgba(178,146,102,${0.10 * (0.5 - k) * 2})`;
+    g.fillStyle = k > 0.5 ? `rgba(233,205,150,${0.32 * (k - 0.5) * 2})` : `rgba(178,146,102,${0.32 * (0.5 - k) * 2})`;
     g.fillRect(0, y, S, 4);
   }
   for (let i = 0; i < 14; i++) { // broad tone drift
     const x = U(r, 0, S), y = U(r, 0, S), rad = U(r, 100, 260), light = r() > 0.45;
-    wrap2(S, S, x, y, rad * 1.4, (xx, yy) => blotch(g, xx, yy, rad, 1.4, light ? "233,205,150" : "178,146,102", light ? 0.18 : 0.2));
+    wrap2(S, S, x, y, rad * 1.4, (xx, yy) => blotch(g, xx, yy, rad, 1.4, light ? "233,205,150" : "178,146,102", light ? 0.3 : 0.32));
   }
   for (let i = 0; i < 700; i++) { // fine grit
-    g.fillStyle = pick(r, ["rgba(178,146,102,0.35)", "rgba(240,220,170,0.32)", "rgba(150,120,80,0.35)"]);
+    g.fillStyle = pick(r, ["rgba(178,146,102,0.5)", "rgba(240,220,170,0.5)", "rgba(150,120,80,0.5)"]);
     g.beginPath(); g.arc(U(r, 0, S), U(r, 0, S), U(r, 0.8, 2.4), 0, TAU); g.fill();
   }
   for (let i = 0; i < 60; i++) { // pebbles

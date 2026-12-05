@@ -31,12 +31,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "test = 30 frame pertama saja (validasi pipeline); full = 10 rentang paralel, 1902 frame"
+        description: "test = 30 frame pertama saja (validasi pipeline); stills = 6 frame kunci §8 (100,400,720,800,1180,1350); full = 10 rentang paralel, 1902 frame"
         required: true
         default: test
         type: choice
         options:
           - test
+          - stills
           - full
 
 permissions:
@@ -76,6 +77,44 @@ jobs:
         with:
           name: piramida-giza-test
           path: out/demo/frames-piramida-giza-test
+          retention-days: 5
+
+  # ---- Mode stills: 6 frame kunci §8 (satu bundle, renderStill per frame) ----
+  # Bukti pemetaan renderer (WAJIB sebelum stills/final apa pun): stills ini membuktikan
+  # perubahan kode §8 benar-benar ter-render (lengan reach, api oven, gerbang, pohon) — angka
+  # sim/kompilasi BUKAN bukti. FULL dilarang sebelum stills ini disetujui parent.
+  stills:
+    if: inputs.mode == 'stills'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Locate chrome-headless-shell
+        run: |
+          CHROME=$(find node_modules/.remotion/chrome-headless-shell -name chrome-headless-shell -type f 2>/dev/null | head -1)
+          if [ -z "$CHROME" ]; then npx remotion browser ensure; CHROME=$(find node_modules/.remotion/chrome-headless-shell -name chrome-headless-shell -type f 2>/dev/null | head -1); fi
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render 6 stills kunci §8
+        env:
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: node scripts/piramida-giza-stills-actions.mjs out/demo/stills-s8 "100,400,720,800,1180,1350"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: piramida-giza-stills-s8
+          path: out/demo/stills-s8
           retention-days: 5
 
   # ---- Mode full: 10 job paralel, 1902 frame (satu per rentang) ----
