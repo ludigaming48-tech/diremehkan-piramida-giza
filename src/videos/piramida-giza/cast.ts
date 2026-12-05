@@ -329,8 +329,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const z0 = 66.5 + t * 0.55;
       for (let i = 0; i < 6; i++) haul(cam, t, out, i, i % 2 ? 179.6 : 176.8, z0 + Math.floor(i / 2) * 1.3, i % 3 === 0 ? "nervous" : "stern");
       for (const xc of [176.8, 179.6]) {
-        const ropeLen = z0 - 65.06; // grip (z0-0,26) -> muka kereta (64,8)
-        out.fx.push({ key: `rope-haul|${xc}`, cw: 400, ch: 60, draw: fxRope, x: xc, y: D0 + 0.53, z: (z0 + 64.54) / 2, w: ropeLen * 0.67, h: 0.33 });
+        // §8e fix2: tali DIPANJANGKAN ke pengangkut PALING DEPAN — dulu tali berakhir di regu
+        // belakang (z0) sehingga 4 pengangkut depan menggenggam udara; kini tali kereta (64,8)
+        // -> grip depan (z0+2,34) melewati SEMUA tangan (regu kolinear di layar — dihitung
+        // proyeksi f60/f100/f143: jarak tali-tangan <=0,7% di f100). Billboard TIPIS (h 0,15) +
+        // w = ropeLen2*0,70, pusat digeser (a=-0,1, b=-0,4) = koreksi perspektif (kalibrasi f100).
+        const ropeLen2 = (z0 + 2.34) - 64.8;
+        out.fx.push({ key: `rope-haul|${xc}`, cw: 400, ch: 60, draw: fxRope, x: xc - 0.1, y: D0 + 0.53, z: (64.8 + (z0 + 2.34)) / 2 - 0.4, w: ropeLen2 * 0.70, h: 0.15 });
       }
       stand(cam, t, out, OVER, 181.5, 65, "stern"); // v2 FIX2: dulu (183.2,67) = 22° dari sumbu bidik S1b baru, di luar tepi kanan; kini (181.5,65) masuk frame
     }

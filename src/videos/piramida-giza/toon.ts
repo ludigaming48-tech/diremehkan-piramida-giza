@@ -779,7 +779,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     p.band([B0, B1], "#7a4b2a", 5 * u, 1.5 * u, "round");
     p.band([lerp2(B0, B1, 0.6), B1], "#8d949c", 2.4 * u, 1.2 * u, "round");
   }
-  p.stroke(curve(near[0], near[1], near[2]), 5.2 * u, armCol); p.dot(near[2][0], near[2][1], 5.5 * u);
+  p.stroke(curve(near[0], near[1], near[2]), 5.2 * u, armCol); p.dot(near[2][0], near[2][1], (mode === "haul" ? 9 : 5.5) * u); // §8e fix2: tangan haul LEBIH BESAR (9u) — di 18-22 m titik 5,5u (~2 px) tak terbaca menggenggam tali; 9u (~4 px) duduk di atas garis tali
   // ---- head ----
   const hx = 300 + 4 * u;
   hatBehind(p, o, H, hx, hc, light, thick, ow, true);
@@ -1089,11 +1089,14 @@ export const fxQuill = (p: Pen) => {
   }
   p.poly([[138, 232], [162, 232], [156, 286], [144, 286]], "#2b2b26", 7);
 };
-/** §8e — haul rope on a 400 x 60 canvas: satu tali tarik kereta (S1b). Garis tebal + rim tinta (Pen.line,
- *  seperti tali ayunan) dari KANAN (tangan regu paling belakang, ~0,50 m) ke KIRI (muka kereta, ~0,55 m) —
- *  hampir horizontal, turun tipis ke kiri (dihitung proyeksi kamera fix1 (166,53): grip 72,7%/52,1% → kereta
- *  50,8%/29,7%, Δy hanya +0,3-0,4%). Billboard dipasang cast.ts di tengah tali (x kolom, D0+0,53,
- *  (z0+64,54)/2) dgn w = ropeLen·0,67 (Δx tali 22% ≈ 2,18 m di 18 m) + h 0,33. */
+/** §8e fix2 — haul rope on a 400 x 60 canvas: SATU tali tarik kereta (S1b), kini dari muka kereta
+ *  (64,8) ke grip pengangkut PALING DEPAN (z0+2,34) — melewati SEMUA tangan (dulu hanya sampai
+ *  regu belakang, z0: 4 pengangkut depan menggenggam udara). Garis TIPIS tanpa rim tinta:
+ *  Pen.line ink=true menambah rim 21,6 unit (ol 12) -> total 35,6/60 x 0,33 m = 0,20 m ~20 px
+ *  di 19 m = terbaca BALOK kayu gelap (fix1, terverifikasi parent). ink=false + w 8 + h 0,15
+ *  -> 8/60 x 0,15 m = 0,02 m ~2 px = tali. Warna #a07a4c dipertahankan (kontras vs pasir).
+ *  Billboard cast.ts: w = ropeLen2*0,70, pusat (xc-0,1, D0+0,53, midpoint-0,4) — kalibrasi
+ *  proyeksi f60/f100/f143 (jarak tali-tangan <=0,7% di f100). */
 export const fxRope = (p: Pen) => {
-  p.line([[385, 22], [15, 38]], "#a07a4c", 14);
+  p.line([[385, 22], [15, 38]], "#a07a4c", 8, false);
 };

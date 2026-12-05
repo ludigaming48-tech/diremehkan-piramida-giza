@@ -389,6 +389,33 @@ export class World {
     board("signGandum", ["GANDUM"], 130, -8.3, D0 + 2.0, 64, 0.9, 0.4, Math.PI / 2, false);
     board("signBir", ["BIR"], 130, 8.3, D0 + 2.0, 58, 0.9, 0.4, -Math.PI / 2, false);
     board("signDaging", ["DAGING"], 130, 8.3, D0 + 2.0, 66, 0.9, 0.4, -Math.PI / 2, false);
+    // §8e fix2 — gantungan dinding tenun di fasad timur toko (di atas papan ROTI signRotiBir,
+    // x -10,9 y D0+2,6 z 45,5 2,2x1,0 rotY PI/2): SATU tuas warna permukaan BESAR untuk jreng
+    // (kilts §8e terlalu kecil di frame — colours +381 saja). Pita indigo/madder/oker/malachite
+    // (palet celup §8e, redup) + border oker + rombus krem = pola tenun Mesir, "masuk akal".
+    // Terlihat di f720 (x 8–44%, y 28–41%) + f800 (x 39–74%, y 2–24%), dihitung proyeksi —
+    // di atas papan ROTI (celah ~1–2%), di bawah atap (y D0+4,7 < D0+5), tak sentuh oven/karakter.
+    // Permukaan total 3,08 m² — tuas jreng terbesar di 6 frame §8.
+    const tapestryTex = ctex("tapestryBakery", 512, 320, (g) => {
+      const bands = ["#41597a", "#9e4a38", "#a8823c", "#5f6b4a"];
+      bands.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, i * 80, 512, 80); });
+      for (let x = 0; x < 512; x++) { // lipatan halus (seperti bannerTex)
+        const s = Math.sin((x / 512) * Math.PI * 8);
+        g.fillStyle = s > 0 ? `rgba(255,235,215,${0.06 * s})` : `rgba(40,20,20,${-0.08 * s})`;
+        g.fillRect(x, 0, 1, 320);
+      }
+      g.fillStyle = "#efe2c2"; // garis pemisah antar pita
+      for (let i = 1; i < 4; i++) g.fillRect(0, i * 80 - 3, 512, 6);
+      g.strokeStyle = "#d1aa5c"; g.lineWidth = 10; g.strokeRect(8, 8, 496, 304); // border oker
+      const diamond = (cx: number, cy: number, r: number) => {
+        g.fillStyle = "#efe2c2"; g.beginPath();
+        g.moveTo(cx, cy - r); g.lineTo(cx + r, cy); g.lineTo(cx, cy + r); g.lineTo(cx - r, cy);
+        g.closePath(); g.fill();
+      };
+      for (let k = 0; k < 5; k++) { diamond(64 + k * 96, 40, 22); diamond(64 + k * 96, 280, 22); }
+    });
+    const tapestry = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.4), lam("tapestryBakery", () => ({ map: tapestryTex })));
+    tapestry.layers.set(NOINK); tapestry.position.set(-10.95, D0 + 4.0, 45.5); tapestry.rotation.y = Math.PI / 2; R.add(tapestry);
     // nisan berukir: papan hieroglif di muka selatan stela utama (69.2,-75), dekat meja sesaji
     const glyphTex = ctex("glyphV2", 256, 512, (g) => {
       g.fillStyle = "#e2d5bc"; g.fillRect(0, 0, 256, 512);
